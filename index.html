@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>E-Surat Sekolah Digital | UPTD SDN 271 Mario</title>
+  <title>Surat Menyurat Digital | UPTD SDN 271 Mario — Sistem Administrasi Persuratan Terpadu</title>
 
   <!-- PWA Manifest via Data URI dengan aksen Honey Amber -->
   <link
@@ -57,6 +57,9 @@
   <!-- QRCode.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <!-- SheetJS (XLSX) CDN untuk Template & Import Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <style>
     /* Full-page overlay agar tampil penuh menutupi elemen bawaan Blogger/Host tanpa edit XML */
     #esurat-root-app {
@@ -102,16 +105,21 @@
       box-shadow:
         0 6px 14px -4px rgba(199, 114, 30, 0.45),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
     }
 
-    .amber-btn-primary:hover {
+    .amber-btn-primary:hover:not(:disabled) {
       filter: brightness(1.04);
       transform: translateY(-1px);
     }
 
-    .amber-btn-primary:active {
+    .amber-btn-primary:active:not(:disabled) {
       transform: translateY(1px);
+    }
+
+    .amber-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .amber-btn-soft {
@@ -120,10 +128,10 @@
       box-shadow:
         0 6px 14px -4px rgba(217, 130, 43, 0.35),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
     }
 
-    .amber-btn-soft:hover {
+    .amber-btn-soft:hover:not(:disabled) {
       filter: brightness(1.03);
       transform: translateY(-1px);
     }
@@ -239,32 +247,65 @@
     <div id="app-mount" class="min-h-screen w-full"></div>
   </div>
 
-  <!-- MAIN APPLICATION MODULE -->
+  <!-- MAIN APPLICATION MODULE (FIREBASE ARCHITECTURE) -->
   <script type="module">
     // =========================================================================
-    // 1. SAKLAR DEPLOYMENT & INISIALISASI SUPABASE
+    // 1. SAKLAR DEPLOYMENT & KONFIGURASI FIREBASE
     // =========================================================================
-    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
-    const SUPABASE_URL = "https://ktdfpubrmqhcdyilfiuw.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_e7YHvY0hsB9-sSM_qXemxg_xpP6C6GV";
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Firebase
+    const firebaseConfig = {
+     apiKey: "AIzaSyBuM053M-l7zEHeDzX6PtThdYBHvjq88zg",
+  authDomain: "surat-menyurat-digital.firebaseapp.com",
+  projectId: "surat-menyurat-digital",
+  storageBucket: "surat-menyurat-digital.firebasestorage.app",
+  messagingSenderId: "315134441353",
+  appId: "1:315134441353:web:e10602f176864ac836d358"
+    };
 
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    let supabase = null;
+    let app = null;
+    let auth = null;
+    let db = null;
+    let activeUnsubscribers = [];
+
     if (!IS_PREVIEW) {
       try {
         if (
-          SUPABASE_URL &&
-          SUPABASE_URL !== "URL_SUPABASE_ANDA" &&
-          SUPABASE_ANON_KEY &&
-          SUPABASE_ANON_KEY !== "ANON_KEY_ANDA"
+          firebaseConfig &&
+          firebaseConfig.apiKey &&
+          firebaseConfig.apiKey !== "API_KEY_ANDA" &&
+          firebaseConfig.projectId &&
+          firebaseConfig.projectId !== "PROJECT_ID"
         ) {
-          supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
         } else {
-          console.error("Konfigurasi SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi.");
+          console.error("Konfigurasi firebaseConfig belum diisi. Periksa apiKey dan projectId.");
         }
       } catch (err) {
-        console.error("Gagal membuat Supabase client:", err);
+        console.error("Gagal menginisialisasi Firebase:", err);
       }
     }
 
@@ -274,7 +315,7 @@
     if ('serviceWorker' in navigator) {
       try {
         const swScript = `
-          const CACHE_NAME = 'esurat-honey-pwa-v1';
+          const CACHE_NAME = 'esurat-honey-firebase-pwa-v1';
           self.addEventListener('install', (event) => {
             self.skipWaiting();
           });
@@ -300,7 +341,7 @@
     // 3. PROFIL DEFAULT KOSONG & DATA DUMMY MINIMALIS (HANYA SAAT IS_PREVIEW = true)
     // =========================================================================
     const EMPTY_SCHOOL_PROFILE = {
-      id: 1,
+      id: "main",
       parentAgency: "PEMERINTAH DAERAH\nDINAS PENDIDIKAN",
       schoolName: "SEKOLAH NEGERI TERPADU",
       npsn: "-",
@@ -318,7 +359,7 @@
 
     const previewData = IS_PREVIEW ? {
       school_profile: {
-        id: 1,
+        id: "main",
         parentAgency: "PEMERINTAH PROVINSI SULAWESI SELATAN\nDINAS PENDIDIKAN",
         schoolName: "UPT SMA NEGERI 1 NUSANTARA",
         npsn: "40301234",
@@ -422,6 +463,7 @@
       loginTab: 'staff',
       publicVerifyMode: false,
       loading: !IS_PREVIEW,
+      isSubmitting: false,
       schoolProfile: IS_PREVIEW ? { ...previewData.school_profile } : { ...EMPTY_SCHOOL_PROFILE },
       users: IS_PREVIEW ? [...previewData.users] : [],
       classifications: IS_PREVIEW ? [...previewData.classifications] : [],
@@ -435,11 +477,13 @@
       agendaStartDate: '',
       agendaEndDate: '',
       agendaSearch: '',
-      verifyCodeInput: ''
+      verifyCodeInput: '',
+      publicVerifyResult: null,
+      publicVerifySearched: false
     };
 
     // =========================================================================
-    // 5. UTILITAS & MAPPER DATA SUPABASE
+    // 5. UTILITAS & HELPER UI
     // =========================================================================
     function escapeHtml(value) {
       if (value === null || value === undefined) return '';
@@ -449,6 +493,21 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function setButtonLoading(buttonEl, isLoading, loadingText = 'Memproses...') {
+      if (!buttonEl) return;
+      if (isLoading) {
+        buttonEl.dataset.originalHtml = buttonEl.innerHTML;
+        buttonEl.disabled = true;
+        buttonEl.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span> <span>${escapeHtml(loadingText)}</span>`;
+      } else {
+        buttonEl.disabled = false;
+        if (buttonEl.dataset.originalHtml) {
+          buttonEl.innerHTML = buttonEl.dataset.originalHtml;
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
     }
 
     function showToast(message, type = 'success') {
@@ -481,7 +540,7 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-2');
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     function formatDateIndo(dateStr) {
@@ -529,148 +588,41 @@
       return `VRF-${schoolCode}-${year}-${randomNum}`;
     }
 
-    function mapProfileFromDb(row) {
-      if (!row) return { ...EMPTY_SCHOOL_PROFILE };
-      return {
-        id: row.id ?? 1,
-        parentAgency: row.parent_agency ?? EMPTY_SCHOOL_PROFILE.parentAgency,
-        schoolName: row.school_name ?? EMPTY_SCHOOL_PROFILE.schoolName,
-        npsn: row.npsn ?? '-',
-        address: row.address ?? '-',
-        phone: row.phone ?? '-',
-        email: row.email ?? '-',
-        website: row.website ?? '-',
-        logoUrl: row.logo_url ?? '',
-        principalName: row.principal_name ?? 'Kepala Sekolah',
-        principalNip: row.principal_nip ?? '-',
-        schoolCode: row.school_code ?? 'SEKOLAH',
-        letterFormat: row.letter_format ?? EMPTY_SCHOOL_PROFILE.letterFormat,
-        lastOutNumber: parseInt(row.last_out_number, 10) || 0
-      };
-    }
-
-    function mapProfileToDb(data) {
-      const payload = {};
-      if (data.parentAgency !== undefined) payload.parent_agency = data.parentAgency;
-      if (data.schoolName !== undefined) payload.school_name = data.schoolName;
-      if (data.npsn !== undefined) payload.npsn = data.npsn;
-      if (data.address !== undefined) payload.address = data.address;
-      if (data.phone !== undefined) payload.phone = data.phone;
-      if (data.email !== undefined) payload.email = data.email;
-      if (data.website !== undefined) payload.website = data.website;
-      if (data.logoUrl !== undefined) payload.logo_url = data.logoUrl;
-      if (data.principalName !== undefined) payload.principal_name = data.principalName;
-      if (data.principalNip !== undefined) payload.principal_nip = data.principalNip;
-      if (data.schoolCode !== undefined) payload.school_code = data.schoolCode;
-      if (data.letterFormat !== undefined) payload.letter_format = data.letterFormat;
-      if (data.lastOutNumber !== undefined) payload.last_out_number = parseInt(data.lastOutNumber, 10) || 0;
-      return payload;
-    }
-
-    function mapUserFromDb(row) {
-      return {
-        id: row.id,
-        username: row.username,
-        password: row.password,
-        fullName: row.full_name,
-        role: row.role || 'guru',
-        position: row.position || 'Pegawai',
-        isActive: row.is_active !== false,
-        createdAt: row.created_at
-      };
-    }
-
-    function mapUserToDb(data) {
-      const payload = {};
-      if (data.username !== undefined) payload.username = data.username;
-      if (data.password !== undefined) payload.password = data.password;
-      if (data.fullName !== undefined) payload.full_name = data.fullName;
-      if (data.role !== undefined) payload.role = data.role;
-      if (data.position !== undefined) payload.position = data.position;
-      if (data.isActive !== undefined) payload.is_active = Boolean(data.isActive);
-      return payload;
-    }
-
-    function mapIncomingFromDb(row) {
-      return {
-        id: row.id,
-        agendaNumber: row.agenda_number,
-        originNumber: row.origin_number,
-        sender: row.sender,
-        letterDate: row.letter_date,
-        receivedDate: row.received_date,
-        subject: row.subject,
-        classificationCode: row.classification_code || '',
-        urgency: row.urgency || 'Biasa',
-        attachmentUrl: row.attachment_url || '',
-        notes: row.notes || '',
-        dispositions: Array.isArray(row.dispositions) ? row.dispositions : [],
-        createdBy: row.created_by || '',
-        createdAt: row.created_at
-      };
-    }
-
-    function mapIncomingToDb(data) {
-      const payload = {};
-      if (data.agendaNumber !== undefined) payload.agenda_number = data.agendaNumber;
-      if (data.originNumber !== undefined) payload.origin_number = data.originNumber;
-      if (data.sender !== undefined) payload.sender = data.sender;
-      if (data.letterDate !== undefined) payload.letter_date = data.letterDate;
-      if (data.receivedDate !== undefined) payload.received_date = data.receivedDate;
-      if (data.subject !== undefined) payload.subject = data.subject;
-      if (data.classificationCode !== undefined) payload.classification_code = data.classificationCode;
-      if (data.urgency !== undefined) payload.urgency = data.urgency;
-      if (data.attachmentUrl !== undefined) payload.attachment_url = data.attachmentUrl;
-      if (data.notes !== undefined) payload.notes = data.notes;
-      if (data.dispositions !== undefined) payload.dispositions = data.dispositions;
-      if (data.createdBy !== undefined) payload.created_by = data.createdBy;
-      return payload;
-    }
-
-    function mapOutgoingFromDb(row) {
-      return {
-        id: row.id,
-        letterNumber: row.letter_number,
-        classificationCode: row.classification_code || '',
-        recipient: row.recipient,
-        letterDate: row.letter_date,
-        subject: row.subject,
-        templateType: row.template_type || 'Surat Custom',
-        bodyContent: row.body_content || '',
-        status: row.status || 'Draft',
-        rejectionNote: row.rejection_note || '',
-        verificationCode: row.verification_code || '',
-        approvedBy: row.approved_by || '',
-        approvedAt: row.approved_at || '',
-        createdBy: row.created_by || '',
-        createdByName: row.created_by_name || '',
-        createdAt: row.created_at
-      };
-    }
-
-    function mapOutgoingToDb(data) {
-      const payload = {};
-      if (data.letterNumber !== undefined) payload.letter_number = data.letterNumber;
-      if (data.classificationCode !== undefined) payload.classification_code = data.classificationCode;
-      if (data.recipient !== undefined) payload.recipient = data.recipient;
-      if (data.letterDate !== undefined) payload.letter_date = data.letterDate;
-      if (data.subject !== undefined) payload.subject = data.subject;
-      if (data.templateType !== undefined) payload.template_type = data.templateType;
-      if (data.bodyContent !== undefined) payload.body_content = data.bodyContent;
-      if (data.status !== undefined) payload.status = data.status;
-      if (data.rejectionNote !== undefined) payload.rejection_note = data.rejectionNote;
-      if (data.verificationCode !== undefined) payload.verification_code = data.verificationCode;
-      if (data.approvedBy !== undefined) payload.approved_by = data.approvedBy;
-      if (data.approvedAt !== undefined) payload.approved_at = data.approvedAt;
-      if (data.createdBy !== undefined) payload.created_by = data.createdBy;
-      if (data.createdByName !== undefined) payload.created_by_name = data.createdByName;
-      return payload;
+    function clearRealtimeListeners() {
+      activeUnsubscribers.forEach((unsub) => {
+        try {
+          if (typeof unsub === 'function') unsub();
+        } catch (err) {
+          console.warn("Gagal melepas listener Firestore:", err);
+        }
+      });
+      activeUnsubscribers = [];
     }
 
     // =========================================================================
-    // 6. OPERASI DATA (MODE PREVIEW VS SUPABASE REAL-TIME)
+    // 6. SINKRONISASI REAL-TIME & CRUD FIRESTORE (IS_PREVIEW vs PRODUKSI)
     // =========================================================================
-    async function loadAllSupabaseData() {
+    async function loadSchoolProfilePublic() {
+      if (IS_PREVIEW) {
+        state.schoolProfile = { ...previewData.school_profile };
+        return;
+      }
+      if (!db) return;
+      try {
+        const snap = await getDoc(doc(db, 'school_profile', 'main'));
+        if (snap.exists()) {
+          state.schoolProfile = { ...EMPTY_SCHOOL_PROFILE, id: snap.id, ...snap.data() };
+        } else {
+          state.schoolProfile = { ...EMPTY_SCHOOL_PROFILE };
+        }
+      } catch (err) {
+        console.warn("Profil sekolah belum dapat dimuat sebelum login:", err.message);
+      }
+    }
+
+    function attachRealtimeListeners() {
+      clearRealtimeListeners();
+
       if (IS_PREVIEW) {
         state.schoolProfile = { ...previewData.school_profile };
         state.users = [...previewData.users];
@@ -682,45 +634,150 @@
         return;
       }
 
-      if (!supabase) {
+      if (!db) {
         state.loading = false;
-        showToast("Konfigurasi Supabase belum diisi. Periksa SUPABASE_URL dan SUPABASE_ANON_KEY.", "error");
+        showToast("Konfigurasi Firebase belum diisi. Periksa firebaseConfig.", "error");
+        renderApp();
+        return;
+      }
+
+      let initialLoadedCount = 0;
+      const markReady = () => {
+        initialLoadedCount++;
+        if (initialLoadedCount >= 5 && state.loading) {
+          state.loading = false;
+        }
+        renderApp();
+      };
+
+      // 1. Listener school_profile/main
+      const unsubProfile = onSnapshot(
+        doc(db, 'school_profile', 'main'),
+        (snap) => {
+          state.schoolProfile = snap.exists()
+            ? { ...EMPTY_SCHOOL_PROFILE, id: snap.id, ...snap.data() }
+            : { ...EMPTY_SCHOOL_PROFILE };
+          markReady();
+        },
+        (err) => {
+          console.error("Error listener school_profile:", err);
+          showToast("Gagal menyinkronkan profil sekolah: " + err.message, "error");
+          markReady();
+        }
+      );
+
+      // 2. Listener users
+      const unsubUsers = onSnapshot(
+        collection(db, 'users'),
+        (snapshot) => {
+          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          state.users = list;
+          markReady();
+        },
+        (err) => {
+          console.error("Error listener users:", err);
+          markReady();
+        }
+      );
+
+      // 3. Listener classifications
+      const unsubClass = onSnapshot(
+        collection(db, 'classifications'),
+        (snapshot) => {
+          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+          state.classifications = list;
+          markReady();
+        },
+        (err) => {
+          console.error("Error listener classifications:", err);
+          markReady();
+        }
+      );
+
+      // 4. Listener incoming_letters
+      const unsubIncoming = onSnapshot(
+        collection(db, 'incoming_letters'),
+        (snapshot) => {
+          const list = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+            dispositions: Array.isArray(d.data().dispositions) ? d.data().dispositions : []
+          }));
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          state.incomingLetters = list;
+          markReady();
+        },
+        (err) => {
+          console.error("Error listener incoming_letters:", err);
+          showToast("Gagal menyinkronkan surat masuk: " + err.message, "error");
+          markReady();
+        }
+      );
+
+      // 5. Listener outgoing_letters
+      const unsubOutgoing = onSnapshot(
+        collection(db, 'outgoing_letters'),
+        (snapshot) => {
+          const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          state.outgoingLetters = list;
+          markReady();
+        },
+        (err) => {
+          console.error("Error listener outgoing_letters:", err);
+          showToast("Gagal menyinkronkan surat keluar: " + err.message, "error");
+          markReady();
+        }
+      );
+
+      activeUnsubscribers.push(unsubProfile, unsubUsers, unsubClass, unsubIncoming, unsubOutgoing);
+    }
+
+    async function verifyPublicCodeLookup(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      state.verifyCodeInput = code;
+      state.publicVerifySearched = Boolean(code);
+      state.publicVerifyResult = null;
+
+      if (!code) {
+        renderApp();
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        const found = previewData.outgoing_letters.find(
+          (o) => (o.verificationCode || '').toUpperCase() === code
+        );
+        state.publicVerifyResult = found || null;
+        renderApp();
+        return;
+      }
+
+      if (!db) {
+        showToast("Koneksi Firebase belum tersedia.", "error");
         renderApp();
         return;
       }
 
       try {
-        const [profileRes, usersRes, clsRes, inRes, outRes] = await Promise.all([
-          supabase.from('school_profile').select('*').eq('id', 1).maybeSingle(),
-          supabase.from('users').select('*').order('created_at', { ascending: false }),
-          supabase.from('classifications').select('*').order('code', { ascending: true }),
-          supabase.from('incoming_letters').select('*').order('created_at', { ascending: false }),
-          supabase.from('outgoing_letters').select('*').order('created_at', { ascending: false })
-        ]);
-
-        if (profileRes.error) console.error("Error school_profile:", profileRes.error.message);
-        if (usersRes.error) console.error("Error users:", usersRes.error.message);
-        if (clsRes.error) console.error("Error classifications:", clsRes.error.message);
-        if (inRes.error) console.error("Error incoming_letters:", inRes.error.message);
-        if (outRes.error) console.error("Error outgoing_letters:", outRes.error.message);
-
-        state.schoolProfile = profileRes.data ? mapProfileFromDb(profileRes.data) : { ...EMPTY_SCHOOL_PROFILE };
-        state.users = (usersRes.data || []).map(mapUserFromDb);
-        state.classifications = (clsRes.data || []).map((c) => ({
-          id: c.id,
-          code: c.code,
-          name: c.name,
-          description: c.description || ''
-        }));
-        state.incomingLetters = (inRes.data || []).map(mapIncomingFromDb);
-        state.outgoingLetters = (outRes.data || []).map(mapOutgoingFromDb);
+        const q = query(
+          collection(db, 'outgoing_letters'),
+          where('verificationCode', '==', code)
+        );
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const docSnap = snap.docs[0];
+          state.publicVerifyResult = { id: docSnap.id, ...docSnap.data() };
+        } else {
+          state.publicVerifyResult = null;
+        }
       } catch (err) {
-        console.error("Gagal memuat data dari Supabase:", err);
-        showToast("Gagal memuat data dari Supabase: " + err.message, "error");
-      } finally {
-        state.loading = false;
-        renderApp();
+        console.error("Error verifikasi kode publik:", err);
+        showToast("Gagal memeriksa kode verifikasi: " + err.message, "error");
       }
+      renderApp();
     }
 
     async function saveSchoolProfile(data) {
@@ -733,15 +790,15 @@
       }
 
       try {
-        const { error } = await supabase
-          .from('school_profile')
-          .upsert({ id: 1, ...mapProfileToDb(data), updated_at: new Date().toISOString() }, { onConflict: 'id' });
-        if (error) throw error;
-        state.schoolProfile = { ...state.schoolProfile, ...data };
-        showToast("Pengaturan sekolah berhasil disimpan ke Supabase.");
-        renderApp();
+        const payload = {
+          ...data,
+          lastOutNumber: parseInt(data.lastOutNumber, 10) || 0,
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(doc(db, 'school_profile', 'main'), payload, { merge: true });
+        showToast("Pengaturan sekolah berhasil disimpan ke Firestore.");
       } catch (err) {
-        showToast("Gagal menyimpan pengaturan: " + err.message, "error");
+        showToast("Gagal menyimpan pengaturan sekolah: " + err.message, "error");
       }
     }
 
@@ -754,25 +811,34 @@
           previewData.users.unshift({ id: 'u-' + Date.now(), ...payload, createdAt: new Date().toISOString() });
         }
         state.users = [...previewData.users];
-        showToast(id ? "Data pengguna diperbarui." : "Pengguna baru ditambahkan.");
+        showToast(id ? "Data pengguna diperbarui (Preview)." : "Pengguna baru ditambahkan (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const dbPayload = mapUserToDb(payload);
         if (id) {
-          const { data, error } = await supabase.from('users').update(dbPayload).eq('id', id).select().single();
-          if (error) throw error;
-          state.users = state.users.map((u) => (u.id === id ? mapUserFromDb(data) : u));
+          await updateDoc(doc(db, 'users', id), {
+            username: payload.username,
+            password: payload.password,
+            fullName: payload.fullName,
+            role: payload.role,
+            position: payload.position,
+            isActive: Boolean(payload.isActive)
+          });
           showToast("Data pengguna diperbarui.");
         } else {
-          const { data, error } = await supabase.from('users').insert(dbPayload).select().single();
-          if (error) throw error;
-          state.users = [mapUserFromDb(data), ...state.users];
-          showToast("Pengguna baru ditambahkan.");
+          await addDoc(collection(db, 'users'), {
+            username: payload.username,
+            password: payload.password,
+            fullName: payload.fullName,
+            role: payload.role,
+            position: payload.position,
+            isActive: Boolean(payload.isActive),
+            createdAt: new Date().toISOString()
+          });
+          showToast("Pengguna baru ditambahkan ke Firestore.");
         }
-        renderApp();
       } catch (err) {
         showToast("Gagal menyimpan pengguna: " + err.message, "error");
       }
@@ -782,17 +848,14 @@
       if (IS_PREVIEW) {
         previewData.users = previewData.users.filter((u) => u.id !== id);
         state.users = [...previewData.users];
-        showToast("Pengguna dihapus.");
+        showToast("Pengguna dihapus (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { error } = await supabase.from('users').delete().eq('id', id);
-        if (error) throw error;
-        state.users = state.users.filter((u) => u.id !== id);
-        showToast("Pengguna dihapus.");
-        renderApp();
+        await deleteDoc(doc(db, 'users', id));
+        showToast("Pengguna berhasil dihapus.");
       } catch (err) {
         showToast("Gagal menghapus pengguna: " + err.message, "error");
       }
@@ -802,24 +865,18 @@
       if (IS_PREVIEW) {
         previewData.classifications.push({ id: 'cls-' + Date.now(), ...payload });
         state.classifications = [...previewData.classifications];
-        showToast("Kode klasifikasi ditambahkan.");
+        showToast("Kode klasifikasi ditambahkan (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { data, error } = await supabase
-          .from('classifications')
-          .insert({ code: payload.code, name: payload.name, description: payload.description || '' })
-          .select()
-          .single();
-        if (error) throw error;
-        state.classifications = [
-          ...state.classifications,
-          { id: data.id, code: data.code, name: data.name, description: data.description || '' }
-        ].sort((a, b) => (a.code || '').localeCompare(b.code || ''));
-        showToast("Kode klasifikasi ditambahkan.");
-        renderApp();
+        await addDoc(collection(db, 'classifications'), {
+          code: payload.code,
+          name: payload.name,
+          description: payload.description || ''
+        });
+        showToast("Kode klasifikasi ditambahkan ke Firestore.");
       } catch (err) {
         showToast("Gagal menambah klasifikasi: " + err.message, "error");
       }
@@ -829,19 +886,229 @@
       if (IS_PREVIEW) {
         previewData.classifications = previewData.classifications.filter((c) => c.id !== id);
         state.classifications = [...previewData.classifications];
-        showToast("Kode klasifikasi dihapus.");
+        showToast("Kode klasifikasi dihapus (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { error } = await supabase.from('classifications').delete().eq('id', id);
-        if (error) throw error;
-        state.classifications = state.classifications.filter((c) => c.id !== id);
+        await deleteDoc(doc(db, 'classifications', id));
         showToast("Kode klasifikasi dihapus.");
-        renderApp();
       } catch (err) {
         showToast("Gagal menghapus klasifikasi: " + err.message, "error");
+      }
+    }
+
+    function downloadClassificationTemplateCSV() {
+      const headers = ['Kode', 'Nama Klasifikasi', 'Keterangan'];
+      const sampleRows = [
+        ['421', 'Pendidikan', 'Urusan umum penyelenggaraan pendidikan sekolah'],
+        ['421.2', 'Sekolah Dasar / Menengah', 'Administrasi peserta didik, mutasi, dan kelulusan'],
+        ['421.3', 'Kurikulum & Pengajaran', 'Jadwal pelajaran, asesmen, dan kegiatan belajar mengajar'],
+        ['800', 'Kepegawaian', 'Surat tugas, SK pembagian tugas, dan administrasi GTK'],
+        ['900', 'Keuangan', 'Administrasi BOS, SPJ, dan pelaporan keuangan sekolah']
+      ];
+
+      const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        headers.map(csvEscape).join(','),
+        ...sampleRows.map((row) => row.map(csvEscape).join(','))
+      ];
+
+      const blob = new Blob(['\ufeff', lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Template_Kode_Klasifikasi_Surat.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Template CSV Kode Klasifikasi berhasil diunduh.");
+    }
+
+    function downloadClassificationTemplateExcel() {
+      if (!window.XLSX) {
+        showToast("Pustaka Excel sedang dimuat, silakan coba sesaat lagi.", "warning");
+        return;
+      }
+
+      const sheetData = [
+        ['Kode', 'Nama Klasifikasi', 'Keterangan'],
+        ['421', 'Pendidikan', 'Urusan umum penyelenggaraan pendidikan sekolah'],
+        ['421.2', 'Sekolah Dasar / Menengah', 'Administrasi peserta didik, mutasi, dan kelulusan'],
+        ['421.3', 'Kurikulum & Pengajaran', 'Jadwal pelajaran, asesmen, dan kegiatan belajar mengajar'],
+        ['800', 'Kepegawaian', 'Surat tugas, SK pembagian tugas, dan administrasi GTK'],
+        ['900', 'Keuangan', 'Administrasi BOS, SPJ, dan pelaporan keuangan sekolah']
+      ];
+
+      const wb = window.XLSX.utils.book_new();
+      const ws = window.XLSX.utils.aoa_to_sheet(sheetData);
+      ws['!cols'] = [{ wch: 16 }, { wch: 32 }, { wch: 52 }];
+      window.XLSX.utils.book_append_sheet(wb, ws, 'Kode Klasifikasi');
+      window.XLSX.writeFile(wb, 'Template_Kode_Klasifikasi_Surat.xlsx');
+      showToast("Template Excel (.xlsx) Kode Klasifikasi berhasil diunduh.");
+    }
+
+    function parseCSVLine(line, delimiter = ',') {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function importClassificationsFromCSV(file) {
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const cleanText = rawText.replace(/^\uFEFF/, '');
+        const lines = cleanText.split(/\r?\n/).filter((l) => l.trim() !== '');
+        if (lines.length === 0) {
+          showToast("File CSV kosong.", "warning");
+          return;
+        }
+
+        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const parsedRows = [];
+
+        lines.forEach((line, idx) => {
+          const cols = parseCSVLine(line, delimiter);
+          const code = (cols[0] || '').trim();
+          const name = (cols[1] || '').trim();
+          const description = (cols[2] || '').trim();
+          if (idx === 0 && code.toLowerCase() === 'kode' && name.toLowerCase().includes('nama')) {
+            return;
+          }
+          if (code && name) {
+            parsedRows.push({ code, name, description });
+          }
+        });
+
+        if (parsedRows.length === 0) {
+          showToast("Tidak ada baris valid (kolom Kode dan Nama Klasifikasi wajib terisi).", "warning");
+          return;
+        }
+
+        const existingCodes = new Set(state.classifications.map((c) => (c.code || '').toLowerCase()));
+        const toInsert = parsedRows.filter((r) => !existingCodes.has(r.code.toLowerCase()));
+
+        if (toInsert.length === 0) {
+          showToast("Semua kode klasifikasi di file CSV sudah terdaftar.", "info");
+          return;
+        }
+
+        if (IS_PREVIEW) {
+          toInsert.forEach((item, i) => {
+            previewData.classifications.push({ id: `cls-${Date.now()}-${i}`, ...item });
+          });
+          state.classifications = [...previewData.classifications];
+          showToast(`Berhasil mengimpor ${toInsert.length} kode klasifikasi (Preview).`);
+          renderApp();
+          return;
+        }
+
+        for (const item of toInsert) {
+          await addDoc(collection(db, 'classifications'), {
+            code: item.code,
+            name: item.name,
+            description: item.description || ''
+          });
+        }
+        showToast(`Berhasil mengimpor ${toInsert.length} kode klasifikasi ke Firestore.`);
+      } catch (err) {
+        console.error("Error import klasifikasi CSV:", err);
+        showToast("Gagal mengimpor file CSV: " + err.message, "error");
+      }
+    }
+
+    async function importClassificationsFromExcel(file) {
+      if (!file) return;
+      if (!window.XLSX) {
+        showToast("Pustaka Excel belum siap, coba beberapa saat lagi.", "warning");
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = window.XLSX.read(buffer, { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) {
+          showToast("File Excel tidak memiliki sheet data.", "warning");
+          return;
+        }
+
+        const worksheet = workbook.Sheets[firstSheetName];
+        const rows = window.XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        if (!rows || rows.length === 0) {
+          showToast("Isi file Excel kosong.", "warning");
+          return;
+        }
+
+        const parsedRows = [];
+        rows.forEach((cols, idx) => {
+          const code = String(cols[0] ?? '').trim();
+          const name = String(cols[1] ?? '').trim();
+          const description = String(cols[2] ?? '').trim();
+
+          if (idx === 0 && code.toLowerCase() === 'kode' && name.toLowerCase().includes('nama')) {
+            return;
+          }
+          if (code && name) {
+            parsedRows.push({ code, name, description });
+          }
+        });
+
+        if (parsedRows.length === 0) {
+          showToast("Tidak ada baris valid (kolom Kode dan Nama Klasifikasi wajib terisi).", "warning");
+          return;
+        }
+
+        const existingCodes = new Set(state.classifications.map((c) => (c.code || '').toLowerCase()));
+        const toInsert = parsedRows.filter((r) => !existingCodes.has(r.code.toLowerCase()));
+
+        if (toInsert.length === 0) {
+          showToast("Semua kode klasifikasi di file Excel sudah terdaftar.", "info");
+          return;
+        }
+
+        if (IS_PREVIEW) {
+          toInsert.forEach((item, i) => {
+            previewData.classifications.push({ id: `cls-${Date.now()}-${i}`, ...item });
+          });
+          state.classifications = [...previewData.classifications];
+          showToast(`Berhasil mengimpor ${toInsert.length} kode klasifikasi dari Excel (Preview).`);
+          renderApp();
+          return;
+        }
+
+        for (const item of toInsert) {
+          await addDoc(collection(db, 'classifications'), {
+            code: item.code,
+            name: item.name,
+            description: item.description || ''
+          });
+        }
+        showToast(`Berhasil mengimpor ${toInsert.length} kode klasifikasi dari Excel ke Firestore.`);
+      } catch (err) {
+        console.error("Error import klasifikasi Excel:", err);
+        showToast("Gagal mengimpor file Excel: " + err.message, "error");
       }
     }
 
@@ -860,34 +1127,44 @@
           });
         }
         state.incomingLetters = [...previewData.incoming_letters];
-        showToast(id ? "Surat masuk diperbarui." : "Surat masuk berhasil dicatat.");
+        showToast(id ? "Surat masuk diperbarui (Preview)." : "Surat masuk dicatat (Preview).");
         renderApp();
         return;
       }
 
       try {
         if (id) {
-          const { data, error } = await supabase
-            .from('incoming_letters')
-            .update(mapIncomingToDb(payload))
-            .eq('id', id)
-            .select()
-            .single();
-          if (error) throw error;
-          state.incomingLetters = state.incomingLetters.map((i) => (i.id === id ? mapIncomingFromDb(data) : i));
-          showToast("Surat masuk diperbarui.");
+          await updateDoc(doc(db, 'incoming_letters', id), {
+            agendaNumber: payload.agendaNumber,
+            originNumber: payload.originNumber,
+            sender: payload.sender,
+            letterDate: payload.letterDate,
+            receivedDate: payload.receivedDate,
+            subject: payload.subject,
+            classificationCode: payload.classificationCode || '',
+            urgency: payload.urgency || 'Biasa',
+            attachmentUrl: payload.attachmentUrl || '',
+            notes: payload.notes || ''
+          });
+          showToast("Surat masuk berhasil diperbarui.");
         } else {
-          const fullPayload = { dispositions: [], createdBy: state.currentUser?.fullName || 'Admin', ...payload };
-          const { data, error } = await supabase
-            .from('incoming_letters')
-            .insert(mapIncomingToDb(fullPayload))
-            .select()
-            .single();
-          if (error) throw error;
-          state.incomingLetters = [mapIncomingFromDb(data), ...state.incomingLetters];
-          showToast("Surat masuk berhasil dicatat.");
+          await addDoc(collection(db, 'incoming_letters'), {
+            agendaNumber: payload.agendaNumber,
+            originNumber: payload.originNumber,
+            sender: payload.sender,
+            letterDate: payload.letterDate,
+            receivedDate: payload.receivedDate,
+            subject: payload.subject,
+            classificationCode: payload.classificationCode || '',
+            urgency: payload.urgency || 'Biasa',
+            attachmentUrl: payload.attachmentUrl || '',
+            notes: payload.notes || '',
+            dispositions: [],
+            createdBy: state.currentUser?.fullName || 'Admin',
+            createdAt: new Date().toISOString()
+          });
+          showToast("Surat masuk berhasil dicatat ke Firestore.");
         }
-        renderApp();
       } catch (err) {
         showToast("Gagal menyimpan surat masuk: " + err.message, "error");
       }
@@ -897,17 +1174,14 @@
       if (IS_PREVIEW) {
         previewData.incoming_letters = previewData.incoming_letters.filter((i) => i.id !== id);
         state.incomingLetters = [...previewData.incoming_letters];
-        showToast("Surat masuk dihapus.");
+        showToast("Surat masuk dihapus (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { error } = await supabase.from('incoming_letters').delete().eq('id', id);
-        if (error) throw error;
-        state.incomingLetters = state.incomingLetters.filter((i) => i.id !== id);
-        showToast("Surat masuk dihapus.");
-        renderApp();
+        await deleteDoc(doc(db, 'incoming_letters', id));
+        showToast("Surat masuk berhasil dihapus.");
       } catch (err) {
         showToast("Gagal menghapus surat masuk: " + err.message, "error");
       }
@@ -918,22 +1192,14 @@
         const idx = previewData.incoming_letters.findIndex((i) => i.id === letterId);
         if (idx > -1) previewData.incoming_letters[idx].dispositions = dispositions;
         state.incomingLetters = [...previewData.incoming_letters];
-        showToast("Disposisi surat diperbarui.");
+        showToast("Disposisi surat diperbarui (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { data, error } = await supabase
-          .from('incoming_letters')
-          .update({ dispositions })
-          .eq('id', letterId)
-          .select()
-          .single();
-        if (error) throw error;
-        state.incomingLetters = state.incomingLetters.map((i) => (i.id === letterId ? mapIncomingFromDb(data) : i));
-        showToast("Disposisi surat diperbarui.");
-        renderApp();
+        await updateDoc(doc(db, 'incoming_letters', letterId), { dispositions });
+        showToast("Disposisi surat berhasil diperbarui.");
       } catch (err) {
         showToast("Gagal memperbarui disposisi: " + err.message, "error");
       }
@@ -948,8 +1214,8 @@
           previewData.outgoing_letters.unshift({
             id: 'out-' + Date.now(),
             verificationCode: generateVerificationCode(),
-            approvedBy: '',
-            approvedAt: '',
+            approvedBy: payload.approvedBy || '',
+            approvedAt: payload.approvedAt || '',
             rejectionNote: '',
             createdBy: state.currentUser?.id || 'admin',
             createdByName: state.currentUser?.fullName || 'Operator',
@@ -962,52 +1228,42 @@
           }
         }
         state.outgoingLetters = [...previewData.outgoing_letters];
-        showToast(id ? "Surat keluar diperbarui." : "Surat keluar berhasil dibuat.");
+        showToast(id ? "Surat keluar diperbarui (Preview)." : "Surat keluar dibuat (Preview).");
         renderApp();
         return;
       }
 
       try {
         if (id) {
-          const { data, error } = await supabase
-            .from('outgoing_letters')
-            .update(mapOutgoingToDb(payload))
-            .eq('id', id)
-            .select()
-            .single();
-          if (error) throw error;
-          state.outgoingLetters = state.outgoingLetters.map((o) => (o.id === id ? mapOutgoingFromDb(data) : o));
-          showToast("Surat keluar diperbarui.");
+          await updateDoc(doc(db, 'outgoing_letters', id), payload);
+          showToast("Surat keluar berhasil diperbarui.");
         } else {
-          const fullPayload = {
-            verificationCode: generateVerificationCode(),
-            approvedBy: '',
-            approvedAt: null,
+          const newDoc = {
+            letterNumber: payload.letterNumber,
+            classificationCode: payload.classificationCode || '',
+            recipient: payload.recipient,
+            letterDate: payload.letterDate,
+            subject: payload.subject,
+            templateType: payload.templateType || 'Surat Custom',
+            bodyContent: payload.bodyContent || '',
+            status: payload.status || 'Draft',
             rejectionNote: '',
+            verificationCode: generateVerificationCode(),
+            approvedBy: payload.approvedBy || '',
+            approvedAt: payload.approvedAt || '',
             createdBy: String(state.currentUser?.id || 'admin'),
             createdByName: state.currentUser?.fullName || 'Operator',
-            ...payload
+            createdAt: new Date().toISOString()
           };
-          if (!fullPayload.approvedAt) delete fullPayload.approvedAt;
 
-          const { data, error } = await supabase
-            .from('outgoing_letters')
-            .insert(mapOutgoingToDb(fullPayload))
-            .select()
-            .single();
-          if (error) throw error;
-          state.outgoingLetters = [mapOutgoingFromDb(data), ...state.outgoingLetters];
+          await addDoc(collection(db, 'outgoing_letters'), newDoc);
 
           if (incrementCounter) {
             const nextNum = (parseInt(state.schoolProfile.lastOutNumber, 10) || 0) + 1;
-            const { error: profErr } = await supabase
-              .from('school_profile')
-              .upsert({ id: 1, last_out_number: nextNum }, { onConflict: 'id' });
-            if (!profErr) state.schoolProfile.lastOutNumber = nextNum;
+            await setDoc(doc(db, 'school_profile', 'main'), { lastOutNumber: nextNum }, { merge: true });
           }
-          showToast("Surat keluar berhasil disimpan.");
+          showToast("Surat keluar berhasil disimpan ke Firestore.");
         }
-        renderApp();
       } catch (err) {
         showToast("Gagal menyimpan surat keluar: " + err.message, "error");
       }
@@ -1017,26 +1273,23 @@
       if (IS_PREVIEW) {
         previewData.outgoing_letters = previewData.outgoing_letters.filter((o) => o.id !== id);
         state.outgoingLetters = [...previewData.outgoing_letters];
-        showToast("Surat keluar dihapus.");
+        showToast("Surat keluar dihapus (Preview).");
         renderApp();
         return;
       }
 
       try {
-        const { error } = await supabase.from('outgoing_letters').delete().eq('id', id);
-        if (error) throw error;
-        state.outgoingLetters = state.outgoingLetters.filter((o) => o.id !== id);
-        showToast("Surat keluar dihapus.");
-        renderApp();
+        await deleteDoc(doc(db, 'outgoing_letters', id));
+        showToast("Surat keluar berhasil dihapus.");
       } catch (err) {
         showToast("Gagal menghapus surat keluar: " + err.message, "error");
       }
     }
 
     // =========================================================================
-    // 7. AUTENTIKASI HYBRID (ADMIN VIA SUPABASE AUTH, USER VIA TABEL USERS)
+    // 7. AUTENTIKASI HYBRID (ADMIN VIA FIREBASE AUTH, STAF VIA FIRESTORE USERS)
     // =========================================================================
-    async function handleAdminLogin(email, password) {
+    async function handleAdminLogin(email, password, submitBtn = null) {
       const cleanEmail = (email || '').trim();
       const cleanPass = password || '';
       if (!cleanEmail || !cleanPass) {
@@ -1062,34 +1315,33 @@
         return;
       }
 
-      if (!supabase) {
-        showToast("Koneksi Supabase belum siap.", "error");
+      if (!auth) {
+        showToast("Konfigurasi Firebase Auth belum siap.", "error");
         return;
       }
 
+      setButtonLoading(submitBtn, true, 'Memverifikasi Admin...');
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: cleanPass
-        });
-        if (error) throw error;
-
+        const cred = await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
         state.currentUser = {
-          id: data.user.id,
-          username: data.user.email,
-          fullName: data.user.user_metadata?.full_name || 'Administrator Sekolah',
+          id: cred.user.uid,
+          username: cred.user.email,
+          fullName: cred.user.displayName || 'Administrator Sekolah',
           role: 'admin',
           position: 'Administrator Utama'
         };
         state.activeTab = 'dashboard';
-        await loadAllSupabaseData();
+        state.loading = true;
+        renderApp();
+        attachRealtimeListeners();
         showToast("Login Admin berhasil!");
       } catch (err) {
+        setButtonLoading(submitBtn, false);
         showToast("Login Admin gagal: " + (err.message || "Periksa email/password."), "error");
       }
     }
 
-    async function handleStaffLogin(username, password) {
+    async function handleStaffLogin(username, password, submitBtn = null) {
       const cleanUser = (username || '').trim();
       const cleanPass = (password || '').trim();
       if (!cleanUser || !cleanPass) {
@@ -1103,7 +1355,7 @@
           showToast("NIP/Username atau password tidak cocok.", "error");
           return;
         }
-        if (!found.isActive) {
+        if (found.isActive === false) {
           showToast("Akun tidak aktif.", "error");
           return;
         }
@@ -1120,48 +1372,57 @@
         return;
       }
 
-      if (!supabase) {
-        showToast("Koneksi Supabase belum siap.", "error");
+      if (!db) {
+        showToast("Konfigurasi Firestore belum siap.", "error");
         return;
       }
 
+      setButtonLoading(submitBtn, true, 'Memeriksa Akun...');
       try {
-        const { data, error } = await supabase
-          .from('users')
-          .select('*')
-          .eq('username', cleanUser)
-          .eq('password', cleanPass)
-          .maybeSingle();
-        if (error) throw error;
+        const q = query(
+          collection(db, 'users'),
+          where('username', '==', cleanUser),
+          where('password', '==', cleanPass)
+        );
+        const snap = await getDocs(q);
 
-        if (!data) {
+        if (snap.empty) {
+          setButtonLoading(submitBtn, false);
           showToast("NIP/Username atau password tidak ditemukan.", "error");
           return;
         }
-        if (data.is_active === false) {
-          showToast("Akun Anda sedang dinonaktifkan.", "error");
+
+        const docSnap = snap.docs[0];
+        const userData = docSnap.data();
+        if (userData.isActive === false) {
+          setButtonLoading(submitBtn, false);
+          showToast("Akun Anda sedang dinonaktifkan oleh Admin.", "error");
           return;
         }
 
         state.currentUser = {
-          id: data.id,
-          username: data.username,
-          fullName: data.full_name,
-          role: data.role || 'guru',
-          position: data.position || 'Guru / Staf'
+          id: docSnap.id,
+          username: userData.username,
+          fullName: userData.fullName,
+          role: userData.role || 'guru',
+          position: userData.position || 'Guru / Staf'
         };
         state.activeTab = 'dashboard';
-        await loadAllSupabaseData();
+        state.loading = true;
+        renderApp();
+        attachRealtimeListeners();
         showToast(`Selamat datang, ${state.currentUser.fullName}!`);
       } catch (err) {
+        setButtonLoading(submitBtn, false);
         showToast("Gagal memverifikasi akun: " + err.message, "error");
       }
     }
 
     async function handleLogout() {
-      if (!IS_PREVIEW && supabase) {
+      clearRealtimeListeners();
+      if (!IS_PREVIEW && auth && auth.currentUser) {
         try {
-          await supabase.auth.signOut();
+          await signOut(auth);
         } catch (err) {
           console.warn("Sign out warning:", err.message);
         }
@@ -1169,6 +1430,10 @@
       state.currentUser = null;
       state.activeTab = 'dashboard';
       state.publicVerifyMode = false;
+      state.users = IS_PREVIEW ? [...previewData.users] : [];
+      state.classifications = IS_PREVIEW ? [...previewData.classifications] : [];
+      state.incomingLetters = IS_PREVIEW ? [...previewData.incoming_letters] : [];
+      state.outgoingLetters = IS_PREVIEW ? [...previewData.outgoing_letters] : [];
       showToast("Anda telah keluar dari sistem.", "info");
       renderApp();
     }
@@ -1387,7 +1652,7 @@
 
           <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-amberWarm-border">
             <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
+            <button type="submit" id="btn-submit-incoming" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
               <i data-lucide="save" class="w-4 h-4"></i> Simpan Surat Masuk
             </button>
           </div>
@@ -1396,6 +1661,8 @@
 
       document.getElementById('form-incoming-letter').onsubmit = async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btn-submit-incoming');
+        setButtonLoading(btn, true, 'Menyimpan...');
         const fd = new FormData(e.target);
         const id = fd.get('id') || null;
         await saveIncomingLetter(id, {
@@ -1519,7 +1786,7 @@
                 </div>
               </div>
               <div class="flex justify-end">
-                <button type="submit" class="amber-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <button type="submit" id="btn-submit-disp" class="amber-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
                   <i data-lucide="plus-circle" class="w-4 h-4"></i> Kirim Disposisi
                 </button>
               </div>
@@ -1537,11 +1804,16 @@
       if (formDisp) {
         formDisp.onsubmit = async (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-submit-disp');
+          setButtonLoading(btn, true, 'Mengirim...');
           const fd = new FormData(e.target);
           const toUserId = fd.get('toUserId');
           const instruction = fd.get('instruction').trim();
           const targetUser = state.users.find((u) => u.id === toUserId);
-          if (!targetUser) return;
+          if (!targetUser) {
+            setButtonLoading(btn, false);
+            return;
+          }
 
           const updated = [
             ...dispositions,
@@ -1651,7 +1923,7 @@
 
           <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-amberWarm-border">
             <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
+            <button type="submit" id="btn-submit-outgoing" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
               <i data-lucide="check" class="w-4 h-4"></i> Simpan Surat Keluar
             </button>
           </div>
@@ -1679,6 +1951,8 @@
 
       document.getElementById('form-outgoing-letter').onsubmit = async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btn-submit-outgoing');
+        setButtonLoading(btn, true, 'Menyimpan...');
         const fd = new FormData(e.target);
         const id = fd.get('id') || null;
         const chosenStatus = fd.get('status');
@@ -1759,7 +2033,7 @@
         rejectionNote: ''
       });
       showToast("Surat resmi disetujui & ditandatangani QR Code!");
-      openLetterPreviewModal(letterId);
+      setTimeout(() => openLetterPreviewModal(letterId), 150);
     }
 
     function rejectLetterPrompt(letterId) {
@@ -1775,13 +2049,15 @@
           </div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-amberWarm-coral text-white">Konfirmasi Tolak</button>
+            <button type="submit" id="btn-submit-reject" class="px-4 py-2 rounded-xl text-sm font-bold bg-amberWarm-coral text-white">Konfirmasi Tolak</button>
           </div>
         </form>
       `, 'max-w-md');
 
       document.getElementById('form-reject-letter').onsubmit = async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btn-submit-reject');
+        setButtonLoading(btn, true, 'Memproses...');
         const note = new FormData(e.target).get('rejectionNote').trim();
         await saveOutgoingLetter(letterId, { status: 'Ditolak', rejectionNote: note });
         closeModal();
@@ -1875,6 +2151,147 @@
       triggerPrintElement(html);
     }
 
+    function exportAgendaToExcel() {
+      const isIncoming = state.agendaTab === 'incoming';
+      const rows = getFilteredAgendaItems();
+      if (rows.length === 0) {
+        showToast("Tidak ada data pada filter saat ini untuk diekspor.", "warning");
+        return;
+      }
+
+      const p = state.schoolProfile || EMPTY_SCHOOL_PROFILE;
+      const titleText = isIncoming ? 'BUKU AGENDA SURAT MASUK' : 'BUKU AGENDA SURAT KELUAR';
+      const dateStamp = new Date().toISOString().split('T')[0];
+
+      const headers = isIncoming
+        ? ['No', 'No. Agenda', 'No. Surat Asal', 'Tanggal Surat', 'Tanggal Diterima', 'Pengirim', 'Perihal', 'Kode Klasifikasi', 'Sifat', 'Catatan']
+        : ['No', 'Nomor Surat', 'Tanggal Surat', 'Kode Klasifikasi', 'Tujuan / Penerima', 'Perihal', 'Jenis Template', 'Status', 'Kode Verifikasi QR', 'Disetujui Oleh'];
+
+      const bodyRowsHtml = rows
+        .map((r, idx) => {
+          const cells = isIncoming
+            ? [
+                idx + 1,
+                r.agendaNumber || '-',
+                r.originNumber || '-',
+                formatDateIndo(r.letterDate),
+                formatDateIndo(r.receivedDate),
+                r.sender || '-',
+                r.subject || '-',
+                r.classificationCode || '-',
+                r.urgency || '-',
+                r.notes || '-'
+              ]
+            : [
+                idx + 1,
+                r.letterNumber || '-',
+                formatDateIndo(r.letterDate),
+                r.classificationCode || '-',
+                r.recipient || '-',
+                r.subject || '-',
+                r.templateType || '-',
+                r.status || '-',
+                r.verificationCode || '-',
+                r.approvedBy || '-'
+              ];
+          return `<tr>${cells.map((c) => `<td style="border:1px solid #000; padding:6px;">${escapeHtml(c)}</td>`).join('')}</tr>`;
+        })
+        .join('');
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table>
+            <tr><td colspan="${headers.length}" style="font-size:14pt; font-weight:bold;">${escapeHtml(p.schoolName)}</td></tr>
+            <tr><td colspan="${headers.length}" style="font-size:10pt;">${escapeHtml(p.address)}</td></tr>
+            <tr><td colspan="${headers.length}" style="font-size:12pt; font-weight:bold; padding-top:8px;">${titleText}</td></tr>
+            <tr><td colspan="${headers.length}"></td></tr>
+          </table>
+          <table border="1" style="border-collapse:collapse;">
+            <thead>
+              <tr style="background-color:#F3B562; font-weight:bold;">
+                ${headers.map((h) => `<th style="border:1px solid #000; padding:6px;">${escapeHtml(h)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${bodyRowsHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${isIncoming ? 'Agenda_Surat_Masuk' : 'Agenda_Surat_Keluar'}_${dateStamp}.xls`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${rows.length} data ke file Excel (.xls).`);
+    }
+
+    function exportAgendaToCSV() {
+      const isIncoming = state.agendaTab === 'incoming';
+      const rows = getFilteredAgendaItems();
+      if (rows.length === 0) {
+        showToast("Tidak ada data pada filter saat ini untuk diekspor.", "warning");
+        return;
+      }
+
+      const dateStamp = new Date().toISOString().split('T')[0];
+      const headers = isIncoming
+        ? ['No', 'No. Agenda', 'No. Surat Asal', 'Tanggal Surat', 'Tanggal Diterima', 'Pengirim', 'Perihal', 'Kode Klasifikasi', 'Sifat', 'Catatan']
+        : ['No', 'Nomor Surat', 'Tanggal Surat', 'Kode Klasifikasi', 'Tujuan / Penerima', 'Perihal', 'Jenis Template', 'Status', 'Kode Verifikasi QR', 'Disetujui Oleh'];
+
+      const csvEscape = (val) => {
+        const str = val === null || val === undefined ? '' : String(val);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const lines = [headers.map(csvEscape).join(',')];
+      rows.forEach((r, idx) => {
+        const rowValues = isIncoming
+          ? [
+              idx + 1,
+              r.agendaNumber || '-',
+              r.originNumber || '-',
+              r.letterDate || '-',
+              r.receivedDate || '-',
+              r.sender || '-',
+              r.subject || '-',
+              r.classificationCode || '-',
+              r.urgency || '-',
+              r.notes || '-'
+            ]
+          : [
+              idx + 1,
+              r.letterNumber || '-',
+              r.letterDate || '-',
+              r.classificationCode || '-',
+              r.recipient || '-',
+              r.subject || '-',
+              r.templateType || '-',
+              r.status || '-',
+              r.verificationCode || '-',
+              r.approvedBy || '-'
+            ];
+        lines.push(rowValues.map(csvEscape).join(','));
+      });
+
+      const blob = new Blob(['\ufeff', lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${isIncoming ? 'Agenda_Surat_Masuk' : 'Agenda_Surat_Keluar'}_${dateStamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${rows.length} data ke file CSV.`);
+    }
+
     // =========================================================================
     // 10. RENDERERS HALAMAN (HONEY AMBER TACTILE DESIGN SYSTEM)
     // =========================================================================
@@ -1885,16 +2302,17 @@
           <span class="inline-flex items-center gap-1.5 bg-amberWarm-honey text-white px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px]">
             <i data-lucide="flask-conical" class="w-3 h-3"></i> Mode Preview Aktif
           </span>
-          <span>Data uji coba memori lokal. Setel <code class="bg-amberWarm-card px-1.5 py-0.5 rounded font-mono border border-amberWarm-border">IS_PREVIEW = false</code> untuk produksi Supabase.</span>
+          <span>Data uji coba memori lokal. Setel <code class="bg-amberWarm-card px-1.5 py-0.5 rounded font-mono border border-amberWarm-border">IS_PREVIEW = false</code> untuk produksi Firebase.</span>
         </div>
       `;
     }
 
     function renderVerifySection(isPublic = false) {
       const code = state.verifyCodeInput;
-      const matched = code
-        ? state.outgoingLetters.find((o) => (o.verificationCode || '').toUpperCase() === code.trim().toUpperCase())
-        : null;
+      const matched = isPublic
+        ? state.publicVerifyResult
+        : (code ? state.outgoingLetters.find((o) => (o.verificationCode || '').toUpperCase() === code.trim().toUpperCase()) : null);
+      const hasSearched = isPublic ? state.publicVerifySearched : Boolean(code);
 
       return `
         <div class="${isPublic ? 'max-w-xl mx-auto py-8 px-4' : 'max-w-2xl mx-auto space-y-6'}">
@@ -1924,12 +2342,12 @@
                 required
                 class="amber-inset flex-1 px-4 py-3 font-mono text-sm uppercase tracking-wider outline-none"
               />
-              <button type="submit" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+              <button type="submit" id="btn-submit-verify" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
                 <i data-lucide="search" class="w-4 h-4"></i> Cek Validitas
               </button>
             </form>
 
-            ${code ? (matched && matched.status === 'Disetujui' ? `
+            ${hasSearched ? (matched && matched.status === 'Disetujui' ? `
               <div class="p-5 rounded-2xl bg-amberWarm-sage/10 border border-amberWarm-sage/30 space-y-3">
                 <div class="flex items-center gap-2.5 text-amberWarm-sage font-bold text-base">
                   <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -1962,7 +2380,7 @@
               <div class="p-5 rounded-2xl bg-amberWarm-coral/10 border border-amberWarm-coral/30 flex items-start gap-3 text-amberWarm-coral">
                 <i data-lucide="x-octagon" class="w-6 h-6 shrink-0 mt-0.5"></i>
                 <div>
-                  <h4 class="font-bold text-sm">Kode Verifikasi Tidak Ditemukan</h4>
+                  <h4 class="font-bold text-sm">Kode Verifikasi Tidak Ditemukan atau Belum Disahkan</h4>
                   <p class="text-xs mt-1 text-amberWarm-body">Periksa kembali kode verifikasi atau hubungi bagian Tata Usaha sekolah.</p>
                 </div>
               </div>
@@ -2063,7 +2481,7 @@
                     <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Kata Sandi</label>
                     <input type="password" name="password" required placeholder="••••••••" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
                   </div>
-                  <button type="submit" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+                  <button type="submit" id="btn-login-staff" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
                     <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Dashboard
                   </button>
                 </form>
@@ -2077,7 +2495,7 @@
                     <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Password Admin</label>
                     <input type="password" name="password" required placeholder="••••••••" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
                   </div>
-                  <button type="submit" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+                  <button type="submit" id="btn-login-admin" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4"></i> Masuk sebagai Admin
                   </button>
                 </form>
@@ -2490,9 +2908,17 @@
                 <h1 class="font-display font-extrabold text-2xl text-amberWarm-heading">Buku Agenda & Klasifikasi</h1>
                 <p class="text-sm text-amberWarm-muted">Rekapitulasi arsip periodik dan master kode klasifikasi surat.</p>
               </div>
-              <button onclick="window.esurat.printAgendaReport()" class="amber-btn-primary px-5 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Buku Agenda
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="window.esurat.exportAgendaExcel()" class="px-4 py-3 rounded-2xl bg-amberWarm-sage hover:brightness-105 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+                </button>
+                <button onclick="window.esurat.exportAgendaCSV()" class="amber-btn-soft px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                </button>
+                <button onclick="window.esurat.printAgendaReport()" class="amber-btn-primary px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Cetak Buku Agenda
+                </button>
+              </div>
             </div>
 
             <div class="amber-card p-5 space-y-4">
@@ -2550,9 +2976,29 @@
           </div>
 
           <div class="amber-card p-6 space-y-5">
-            <div>
-              <h2 class="font-display font-bold text-lg text-amberWarm-heading">Master Kode Klasifikasi Persuratan</h2>
-              <p class="text-xs text-amberWarm-muted">Prefiks kode untuk penomoran surat keluar otomatis.</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-lg text-amberWarm-heading">Master Kode Klasifikasi Persuratan</h2>
+                <p class="text-xs text-amberWarm-muted">Prefiks kode untuk penomoran surat keluar otomatis.</p>
+              </div>
+              ${canEditClass ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="window.esurat.downloadClassTemplateExcel()" class="amber-btn-soft px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Template Excel
+                  </button>
+                  <button type="button" onclick="document.getElementById('input-import-class-excel').click()" class="px-3.5 py-2 rounded-xl bg-amberWarm-sage hover:brightness-105 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Import Excel
+                  </button>
+                  <input type="file" id="input-import-class-excel" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="window.esurat.handleImportClassExcel(this)" />
+                  <button type="button" onclick="window.esurat.downloadClassTemplate()" class="px-3 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i> CSV
+                  </button>
+                  <button type="button" onclick="document.getElementById('input-import-class-csv').click()" class="px-3 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Import CSV
+                  </button>
+                  <input type="file" id="input-import-class-csv" accept=".csv,text/csv" class="hidden" onchange="window.esurat.handleImportClassCSV(this)" />
+                </div>
+              ` : ''}
             </div>
 
             ${canEditClass ? `
@@ -2560,7 +3006,7 @@
                 <input type="text" name="code" required placeholder="Kode (mis: 421.3)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm font-mono outline-none" />
                 <input type="text" name="name" required placeholder="Nama Klasifikasi" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm outline-none" />
                 <input type="text" name="description" placeholder="Keterangan" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm outline-none" />
-                <button type="submit" class="amber-btn-primary sm:col-span-2 py-2.5 px-4 rounded-xl text-xs font-bold">+ Tambah</button>
+                <button type="submit" id="btn-submit-class" class="amber-btn-primary sm:col-span-2 py-2.5 px-4 rounded-xl text-xs font-bold">+ Tambah</button>
               </form>
             ` : ''}
 
@@ -2670,7 +3116,7 @@
             </div>
 
             <div class="flex justify-end">
-              <button type="submit" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
+              <button type="submit" id="btn-submit-settings" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
                 <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
               </button>
             </div>
@@ -2680,7 +3126,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amberWarm-border pb-3">
               <div>
                 <h2 class="font-display font-bold text-lg text-amberWarm-heading">Manajemen Pengguna (Kepsek, Guru & Staf)</h2>
-                <p class="text-xs text-amberWarm-muted">Kelola akun login tabel users untuk disposisi dan persetujuan surat.</p>
+                <p class="text-xs text-amberWarm-muted">Kelola akun login koleksi users Firestore untuk disposisi dan persetujuan surat.</p>
               </div>
               <button onclick="window.esurat.openUserFormModal()" class="amber-btn-soft px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Pengguna
@@ -2770,13 +3216,15 @@
           </label>
           <div class="pt-3 flex justify-end gap-2 border-t border-amberWarm-border">
             <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" class="amber-btn-primary px-5 py-2 rounded-xl text-sm font-bold">Simpan</button>
+            <button type="submit" id="btn-submit-user" class="amber-btn-primary px-5 py-2 rounded-xl text-sm font-bold">Simpan</button>
           </div>
         </form>
       `, 'max-w-lg');
 
       document.getElementById('form-user-crud').onsubmit = async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btn-submit-user');
+        setButtonLoading(btn, true, 'Menyimpan...');
         const fd = new FormData(e.target);
         const id = fd.get('id') || null;
         await saveUserRecord(id, {
@@ -2957,8 +3405,9 @@
       if (formStaff) {
         formStaff.onsubmit = (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-login-staff');
           const fd = new FormData(e.target);
-          handleStaffLogin(fd.get('username'), fd.get('password'));
+          handleStaffLogin(fd.get('username'), fd.get('password'), btn);
         };
       }
 
@@ -2966,18 +3415,26 @@
       if (formAdmin) {
         formAdmin.onsubmit = (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-login-admin');
           const fd = new FormData(e.target);
-          handleAdminLogin(fd.get('email'), fd.get('password'));
+          handleAdminLogin(fd.get('email'), fd.get('password'), btn);
         };
       }
 
       const formVerify = document.getElementById('form-verify-code');
       if (formVerify) {
-        formVerify.onsubmit = (e) => {
+        formVerify.onsubmit = async (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-submit-verify');
           const inp = document.getElementById('verify-code-input');
-          state.verifyCodeInput = (inp?.value || '').trim();
-          renderApp();
+          const val = (inp?.value || '').trim();
+          if (state.publicVerifyMode) {
+            setButtonLoading(btn, true, 'Memeriksa...');
+            await verifyPublicCodeLookup(val);
+          } else {
+            state.verifyCodeInput = val;
+            renderApp();
+          }
         };
       }
 
@@ -2985,12 +3442,15 @@
       if (formClass) {
         formClass.onsubmit = async (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-submit-class');
+          setButtonLoading(btn, true, 'Menambah...');
           const fd = new FormData(e.target);
           await saveClassificationRecord({
             code: fd.get('code').trim(),
             name: fd.get('name').trim(),
             description: fd.get('description').trim()
           });
+          setButtonLoading(btn, false);
         };
       }
 
@@ -2998,6 +3458,8 @@
       if (formSettings) {
         formSettings.onsubmit = async (e) => {
           e.preventDefault();
+          const btn = document.getElementById('btn-submit-settings');
+          setButtonLoading(btn, true, 'Menyimpan...');
           const fd = new FormData(e.target);
           await saveSchoolProfile({
             parentAgency: fd.get('parentAgency').trim(),
@@ -3013,6 +3475,7 @@
             letterFormat: fd.get('letterFormat').trim(),
             lastOutNumber: parseInt(fd.get('lastOutNumber'), 10) || 0
           });
+          setButtonLoading(btn, false);
         };
       }
     }
@@ -3024,6 +3487,8 @@
       },
       togglePublicVerify: (flag) => {
         state.publicVerifyMode = flag;
+        state.publicVerifyResult = null;
+        state.publicVerifySearched = false;
         renderApp();
       },
       quickDemoLogin: (type) => {
@@ -3121,7 +3586,25 @@
         state.agendaSearch = val;
         renderApp();
       },
+      exportAgendaExcel: exportAgendaToExcel,
+      exportAgendaCSV: exportAgendaToCSV,
       printAgendaReport,
+      downloadClassTemplateExcel: downloadClassificationTemplateExcel,
+      handleImportClassExcel: async (inputEl) => {
+        const file = inputEl?.files?.[0];
+        if (file) {
+          await importClassificationsFromExcel(file);
+          inputEl.value = '';
+        }
+      },
+      downloadClassTemplate: downloadClassificationTemplateCSV,
+      handleImportClassCSV: async (inputEl) => {
+        const file = inputEl?.files?.[0];
+        if (file) {
+          await importClassificationsFromCSV(file);
+          inputEl.value = '';
+        }
+      },
       deleteClassification: async (id) => {
         await deleteClassificationRecord(id);
       },
@@ -3132,7 +3615,7 @@
     };
 
     // =========================================================================
-    // 12. BOOTSTRAP APLIKASI
+    // 12. BOOTSTRAP APLIKASI & PERSISTENSI SESI FIREBASE AUTH
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const verifyParam = urlParams.get('verify');
@@ -3143,32 +3626,46 @@
 
     async function bootstrapApp() {
       if (IS_PREVIEW) {
-        await loadAllSupabaseData();
+        attachRealtimeListeners();
+        if (verifyParam) {
+          await verifyPublicCodeLookup(verifyParam);
+        }
         return;
       }
 
-      if (!supabase) {
+      if (!auth || !db) {
         state.loading = false;
         renderApp();
         return;
       }
 
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session && session.user && !state.currentUser) {
+      await loadSchoolProfilePublic();
+
+      if (verifyParam) {
+        state.loading = false;
+        await verifyPublicCodeLookup(verifyParam);
+        return;
+      }
+
+      let initialAuthChecked = false;
+      onAuthStateChanged(auth, (firebaseUser) => {
+        if (firebaseUser) {
           state.currentUser = {
-            id: session.user.id,
-            username: session.user.email,
-            fullName: session.user.user_metadata?.full_name || 'Administrator Sekolah',
+            id: firebaseUser.uid,
+            username: firebaseUser.email,
+            fullName: firebaseUser.displayName || 'Administrator Sekolah',
             role: 'admin',
             position: 'Administrator Utama'
           };
+          attachRealtimeListeners();
+        } else {
+          if (!initialAuthChecked) {
+            state.loading = false;
+            renderApp();
+          }
         }
-      } catch (err) {
-        console.error("Gagal memeriksa sesi Supabase Auth:", err);
-      }
-
-      await loadAllSupabaseData();
+        initialAuthChecked = true;
+      });
     }
 
     bootstrapApp();
