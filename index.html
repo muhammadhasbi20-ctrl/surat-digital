@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Surat Menyurat Digital | UPTD SDN 271 Mario — Sistem Administrasi Persuratan Terpadu</title>
+  <title>E-Surat Sekolah Digital | UPTD SDN 271 Mario</title>
 
-  <!-- PWA Manifest via Data URI dengan aksen Honey Amber -->
+  <!-- PWA Manifest via Data URI dengan aksen Neo-Brutalism Kuning Cerah (#FFD100) -->
   <link
     rel="manifest"
-    href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22E-Surat%20Sekolah%20Digital%22%2C%22short_name%22%3A%22E-Surat%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FBF6EE%22%2C%22theme_color%22%3A%22%23D9822B%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F192x192%2FD9822B%2Fffffff%3Ftext%3DE-Surat%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F512x512%2FD9822B%2Fffffff%3Ftext%3DE-Surat%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D"
+    href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22E-Surat%20Sekolah%20Digital%22%2C%22short_name%22%3A%22E-Surat%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23FFD100%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F192x192%2FFFD100%2F000000%3Ftext%3DE-Surat%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fplacehold.co%2F512x512%2FFFD100%2F000000%3Ftext%3DE-Surat%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D"
   />
-  <meta name="theme-color" content="#D9822B" />
+  <meta name="theme-color" content="#FFD100" />
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <!-- Google Fonts: Plus Jakarta Sans (700, 800) & Inter (400, 500, 600, 700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -32,18 +32,19 @@
             serifDoc: ['"Times New Roman"', 'Times', 'serif']
           },
           colors: {
-            amberWarm: {
-              bg: '#FBF6EE',
-              card: '#FFFDF9',
-              inset: '#F7EFE2',
-              border: '#E6D7C3',
-              honey: '#D9822B',
-              peach: '#F3B562',
-              sage: '#4F8A5B',
-              coral: '#C85A48',
-              heading: '#2D2218',
-              body: '#4E3F31',
-              muted: '#8C7A68'
+            nb: {
+              bg: 'var(--nb-bg, #FAF8F5)',
+              card: '#FFFFFF',
+              inset: '#F4F1EA',
+              ink: '#000000',
+              muted: '#4A4A4A',
+              yellow: 'var(--nb-primary, #FFD100)',
+              mint: '#2CE65C',
+              lime: '#A3E635',
+              pink: '#FF5C77',
+              purple: 'var(--nb-secondary, #8B5CF6)',
+              sky: '#38BDF8',
+              sand: '#FDE68A'
             }
           }
         }
@@ -61,106 +62,198 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
+    :root {
+      --nb-primary: #FFD100;
+      --nb-primary-fg: #000000;
+      --nb-secondary: #8B5CF6;
+      --nb-secondary-fg: #FFFFFF;
+      --nb-bg: #FAF8F5;
+    }
+
     /* Full-page overlay agar tampil penuh menutupi elemen bawaan Blogger/Host tanpa edit XML */
     #esurat-root-app {
       position: fixed;
       inset: 0;
       z-index: 999999;
-      background-color: #FBF6EE;
+      background-color: var(--nb-bg);
       overflow-y: auto;
       overflow-x: hidden;
       font-family: 'Inter', sans-serif;
-      color: #4E3F31;
+      color: #000000;
     }
 
-    /* Tactile Honey Amber Card Surface */
-    .amber-card {
-      background: #FFFDF9;
-      border: 1.5px solid #E6D7C3;
-      border-radius: 24px;
-      box-shadow:
-        0 10px 24px -12px rgba(78, 63, 49, 0.14),
-        inset 0 2px 0 rgba(255, 255, 255, 0.92);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    /* =========================================================================
+       NEO-BRUTALISM DESIGN TOKENS (TUCKII MOBILE UI STYLE)
+       ========================================================================= */
+    .nb-card {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px #000000;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
     }
 
-    .amber-card:hover {
-      border-color: #E2B47A;
-      box-shadow:
-        0 14px 28px -12px rgba(78, 63, 49, 0.18),
-        inset 0 2px 0 rgba(255, 255, 255, 0.96);
+    .nb-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #000000;
     }
 
-    .amber-inset {
-      background: #F7EFE2;
-      border: 1.5px solid #E6D7C3;
-      border-radius: 18px;
-      box-shadow: inset 0 2px 5px rgba(45, 34, 24, 0.05);
-      color: #2D2218;
+    .nb-card-hover:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000000;
     }
 
-    .amber-btn-primary {
-      background: linear-gradient(180deg, #E3923E 0%, #C7721E 100%);
-      color: #FFFFFF;
-      box-shadow:
-        0 6px 14px -4px rgba(199, 114, 30, 0.45),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    .nb-inset {
+      background: #F4F1EA;
+      border: 2px solid #000000;
+      border-radius: 14px;
+      color: #000000;
+      transition: box-shadow 0.14s ease, background-color 0.14s ease;
     }
 
-    .amber-btn-primary:hover:not(:disabled) {
-      filter: brightness(1.04);
-      transform: translateY(-1px);
+    .nb-input {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      border-radius: 14px;
+      color: #000000;
+      box-shadow: 2px 2px 0px #000000;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
     }
 
-    .amber-btn-primary:active:not(:disabled) {
-      transform: translateY(1px);
+    .nb-input:focus {
+      background: #FFFBEB;
+      box-shadow: 4px 4px 0px #000000;
+      transform: translate(-1px, -1px);
     }
 
-    .amber-btn-primary:disabled {
-      opacity: 0.65;
+    .nb-btn {
+      border: 2px solid #000000;
+      border-radius: 14px;
+      box-shadow: 3px 3px 0px #000000;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5px 5px 0px #000000;
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #000000;
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .amber-btn-soft {
-      background: linear-gradient(180deg, #F9C986 0%, #F0AD56 100%);
-      color: #2D2218;
-      box-shadow:
-        0 6px 14px -4px rgba(217, 130, 43, 0.35),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
-      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    .nb-btn-primary {
+      background-color: var(--nb-primary);
+      color: var(--nb-primary-fg);
     }
 
-    .amber-btn-soft:hover:not(:disabled) {
-      filter: brightness(1.03);
-      transform: translateY(-1px);
+    .nb-btn-mint {
+      background-color: #2CE65C;
+      color: #000000;
     }
 
-    .amber-glass {
-      background: rgba(255, 253, 249, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    .nb-btn-pink {
+      background-color: #FF5C77;
+      color: #000000;
+    }
+
+    .nb-btn-purple {
+      background-color: var(--nb-secondary);
+      color: var(--nb-secondary-fg);
+    }
+
+    .nb-btn-white {
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+
+    .nb-badge {
+      border: 1.5px solid #000000;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    /* Utility Dinamis untuk Tema Warna Kustom */
+    .nb-bg-primary {
+      background-color: var(--nb-primary) !important;
+      color: var(--nb-primary-fg) !important;
+    }
+
+    .nb-bg-secondary {
+      background-color: var(--nb-secondary) !important;
+      color: var(--nb-secondary-fg) !important;
+    }
+
+    .nb-text-secondary {
+      color: var(--nb-secondary) !important;
+    }
+
+    /* Tuckii Folder Tab Style untuk Kartu Koleksi / KPI */
+    .nb-folder-wrap {
+      position: relative;
+      padding-top: 10px;
+    }
+
+    .nb-folder-tab {
+      position: absolute;
+      top: 0;
+      left: 14px;
+      width: 68px;
+      height: 14px;
+      border: 2px solid #000000;
+      border-bottom: none;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      z-index: 1;
+    }
+
+    .nb-folder-body {
+      position: relative;
+      z-index: 2;
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px #000000;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .nb-folder-wrap:hover .nb-folder-body {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #000000;
+    }
+
+    .nb-folder-wrap:active .nb-folder-body {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000000;
     }
 
     /* Custom Scrollbar */
     #esurat-root-app::-webkit-scrollbar,
     .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
 
     #esurat-root-app::-webkit-scrollbar-track,
     .custom-scroll::-webkit-scrollbar-track {
-      background: #F4ECE0;
+      background: #F4F1EA;
     }
 
     #esurat-root-app::-webkit-scrollbar-thumb,
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #D9C3A5;
+      background: #000000;
       border-radius: 999px;
     }
 
-    /* Kertas A4 Preview Dokumen Resmi */
+    /* Kertas A4 Preview Dokumen Resmi (Tetap Formal Hitam-Putih Dinas) */
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
@@ -168,7 +261,8 @@
       background: #FFFFFF;
       color: #000000;
       font-family: 'Times New Roman', Times, serif;
-      box-shadow: 0 20px 50px rgba(45, 34, 24, 0.16);
+      border: 2px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
       margin: 0 auto;
       position: relative;
     }
@@ -221,6 +315,7 @@
         z-index: 999999 !important;
       }
       .a4-sheet {
+        border: none !important;
         box-shadow: none !important;
         width: 100% !important;
         min-height: auto !important;
@@ -230,15 +325,15 @@
     }
   </style>
 </head>
-<body class="bg-amberWarm-bg text-amberWarm-body antialiased">
+<body class="bg-nb-bg text-nb-ink antialiased">
 
   <!-- FULL-PAGE ROOT CONTAINER -->
   <div id="esurat-root-app">
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[1000050] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toast-container" class="fixed top-4 right-4 z-[1000050] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Modal Container -->
-    <div id="modal-container" class="fixed inset-0 z-[1000030] hidden items-center justify-center bg-amberWarm-heading/45 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"></div>
+    <div id="modal-container" class="fixed inset-0 z-[1000030] hidden items-center justify-center bg-black/55 backdrop-blur-[2px] p-3 sm:p-5 overflow-y-auto"></div>
 
     <!-- Print Container -->
     <div id="print-area-container" class="hidden"></div>
@@ -254,12 +349,12 @@
     // =========================================================================
     const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Firebase
     const firebaseConfig = {
-     apiKey: "AIzaSyBuM053M-l7zEHeDzX6PtThdYBHvjq88zg",
-  authDomain: "surat-menyurat-digital.firebaseapp.com",
-  projectId: "surat-menyurat-digital",
-  storageBucket: "surat-menyurat-digital.firebasestorage.app",
-  messagingSenderId: "315134441353",
-  appId: "1:315134441353:web:e10602f176864ac836d358"
+       apiKey: "AIzaSyCm52lTkSwY_GT4NNEPPFfTszloxUF2Xnw",
+  authDomain: "surat-menyurat-sekolah.firebaseapp.com",
+  projectId: "surat-menyurat-sekolah",
+  storageBucket: "surat-menyurat-sekolah.firebasestorage.app",
+  messagingSenderId: "127171560098",
+  appId: "1:127171560098:web:56a3cea72f4413c1ff4dfb"
     };
 
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -315,7 +410,7 @@
     if ('serviceWorker' in navigator) {
       try {
         const swScript = `
-          const CACHE_NAME = 'esurat-honey-firebase-pwa-v1';
+          const CACHE_NAME = 'esurat-neobrutalism-firebase-pwa-v1';
           self.addEventListener('install', (event) => {
             self.skipWaiting();
           });
@@ -338,8 +433,53 @@
     }
 
     // =========================================================================
-    // 3. PROFIL DEFAULT KOSONG & DATA DUMMY MINIMALIS (HANYA SAAT IS_PREVIEW = true)
+    // 3. PROFIL DEFAULT KOSONG, PRESET WARNA & DATA DUMMY MINIMALIS (IS_PREVIEW)
     // =========================================================================
+    const THEME_PRESETS = [
+      {
+        id: 'tuckii-yellow',
+        name: 'Kuning Tuckii',
+        primary: '#FFD100',
+        secondary: '#8B5CF6',
+        bg: '#FAF8F5'
+      },
+      {
+        id: 'mint-fresh',
+        name: 'Hijau Mint',
+        primary: '#2CE65C',
+        secondary: '#000000',
+        bg: '#F4FBF6'
+      },
+      {
+        id: 'sky-pop',
+        name: 'Biru Langit',
+        primary: '#38BDF8',
+        secondary: '#FF5C77',
+        bg: '#F4F9FD'
+      },
+      {
+        id: 'purple-vibe',
+        name: 'Ungu Pop',
+        primary: '#A855F7',
+        secondary: '#FFD100',
+        bg: '#F9F6FD'
+      },
+      {
+        id: 'coral-pink',
+        name: 'Pink Coral',
+        primary: '#FF5C77',
+        secondary: '#2CE65C',
+        bg: '#FDF5F7'
+      },
+      {
+        id: 'amber-orange',
+        name: 'Oranye Jeruk',
+        primary: '#FB923C',
+        secondary: '#38BDF8',
+        bg: '#FDF8F3'
+      }
+    ];
+
     const EMPTY_SCHOOL_PROFILE = {
       id: "main",
       parentAgency: "PEMERINTAH DAERAH\nDINAS PENDIDIKAN",
@@ -354,7 +494,10 @@
       principalNip: "-",
       schoolCode: "SEKOLAH",
       letterFormat: "{klasifikasi}/{nomor}/{kode_sekolah}/{bulan_romawi}/{tahun}",
-      lastOutNumber: 0
+      lastOutNumber: 0,
+      themePrimary: "#FFD100",
+      themeSecondary: "#8B5CF6",
+      themeBg: "#FAF8F5"
     };
 
     const previewData = IS_PREVIEW ? {
@@ -367,12 +510,15 @@
         phone: "(0411) 555123",
         email: "tu@sman1nusantara.sch.id",
         website: "www.sman1nusantara.sch.id",
-        logoUrl: "https://placehold.co/150x150/D9822B/ffffff?text=LOGO",
+        logoUrl: "https://placehold.co/150x150/FFD100/000000?text=LOGO",
         principalName: "Dr. H. Ahmad Fauzi, M.Pd.",
         principalNip: "197205141998021003",
         schoolCode: "SMAN1",
         letterFormat: "{klasifikasi}/{nomor}/{kode_sekolah}/{bulan_romawi}/{tahun}",
-        lastOutNumber: 1
+        lastOutNumber: 1,
+        themePrimary: "#FFD100",
+        themeSecondary: "#8B5CF6",
+        themeBg: "#FAF8F5"
       },
       users: [
         {
@@ -485,6 +631,33 @@
     // =========================================================================
     // 5. UTILITAS & HELPER UI
     // =========================================================================
+    function getContrastTextColor(hexColor) {
+      const hex = String(hexColor || '#FFD100').replace('#', '').trim();
+      if (!/^[0-9A-Fa-f]{6}$/.test(hex)) return '#000000';
+      const r = parseInt(hex.substring(0, 2), 16);
+      const g = parseInt(hex.substring(2, 4), 16);
+      const b = parseInt(hex.substring(4, 6), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 145 ? '#000000' : '#FFFFFF';
+    }
+
+    function applyThemeColors(profile = state.schoolProfile) {
+      const p = profile || EMPTY_SCHOOL_PROFILE;
+      const primary = /^#[0-9A-Fa-f]{6}$/.test(p.themePrimary || '') ? p.themePrimary : '#FFD100';
+      const secondary = /^#[0-9A-Fa-f]{6}$/.test(p.themeSecondary || '') ? p.themeSecondary : '#8B5CF6';
+      const bg = /^#[0-9A-Fa-f]{6}$/.test(p.themeBg || '') ? p.themeBg : '#FAF8F5';
+
+      const root = document.documentElement;
+      root.style.setProperty('--nb-primary', primary);
+      root.style.setProperty('--nb-primary-fg', getContrastTextColor(primary));
+      root.style.setProperty('--nb-secondary', secondary);
+      root.style.setProperty('--nb-secondary-fg', getContrastTextColor(secondary));
+      root.style.setProperty('--nb-bg', bg);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', primary);
+    }
+
     function escapeHtml(value) {
       if (value === null || value === undefined) return '';
       return String(value)
@@ -515,10 +688,10 @@
       if (!container) return;
 
       const styles = {
-        success: 'bg-amberWarm-sage text-white border-amberWarm-sage',
-        error: 'bg-amberWarm-coral text-white border-amberWarm-coral',
-        warning: 'bg-amberWarm-peach text-amberWarm-heading border-amberWarm-honey',
-        info: 'bg-amberWarm-heading text-white border-amberWarm-heading'
+        success: 'bg-nb-mint text-black border-2 border-black shadow-[4px_4px_0px_#000]',
+        error: 'bg-nb-pink text-black border-2 border-black shadow-[4px_4px_0px_#000]',
+        warning: 'bg-nb-yellow text-black border-2 border-black shadow-[4px_4px_0px_#000]',
+        info: 'bg-nb-sky text-black border-2 border-black shadow-[4px_4px_0px_#000]'
       };
 
       const icons = {
@@ -529,10 +702,10 @@
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border ${styles[type] || styles.info} transition-all duration-300`;
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl ${styles[type] || styles.info} transition-all duration-300`;
       toast.innerHTML = `
-        <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0"></i>
-        <p class="text-sm font-semibold leading-snug">${escapeHtml(message)}</p>
+        <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 stroke-[2.5]"></i>
+        <p class="text-sm font-extrabold leading-snug">${escapeHtml(message)}</p>
       `;
       container.appendChild(toast);
       if (window.lucide) window.lucide.createIcons();
@@ -605,6 +778,7 @@
     async function loadSchoolProfilePublic() {
       if (IS_PREVIEW) {
         state.schoolProfile = { ...previewData.school_profile };
+        applyThemeColors(state.schoolProfile);
         return;
       }
       if (!db) return;
@@ -615,6 +789,7 @@
         } else {
           state.schoolProfile = { ...EMPTY_SCHOOL_PROFILE };
         }
+        applyThemeColors(state.schoolProfile);
       } catch (err) {
         console.warn("Profil sekolah belum dapat dimuat sebelum login:", err.message);
       }
@@ -625,6 +800,7 @@
 
       if (IS_PREVIEW) {
         state.schoolProfile = { ...previewData.school_profile };
+        applyThemeColors(state.schoolProfile);
         state.users = [...previewData.users];
         state.classifications = [...previewData.classifications];
         state.incomingLetters = [...previewData.incoming_letters];
@@ -657,6 +833,7 @@
           state.schoolProfile = snap.exists()
             ? { ...EMPTY_SCHOOL_PROFILE, id: snap.id, ...snap.data() }
             : { ...EMPTY_SCHOOL_PROFILE };
+          applyThemeColors(state.schoolProfile);
           markReady();
         },
         (err) => {
@@ -784,7 +961,8 @@
       if (IS_PREVIEW) {
         previewData.school_profile = { ...previewData.school_profile, ...data };
         state.schoolProfile = { ...previewData.school_profile };
-        showToast("Pengaturan sekolah disimpan (Mode Preview).");
+        applyThemeColors(state.schoolProfile);
+        showToast("Pengaturan sekolah & tema warna disimpan (Mode Preview).");
         renderApp();
         return;
       }
@@ -792,11 +970,14 @@
       try {
         const payload = {
           ...data,
-          lastOutNumber: parseInt(data.lastOutNumber, 10) || 0,
           updatedAt: new Date().toISOString()
         };
+        if (payload.lastOutNumber !== undefined) {
+          payload.lastOutNumber = parseInt(payload.lastOutNumber, 10) || 0;
+        }
         await setDoc(doc(db, 'school_profile', 'main'), payload, { merge: true });
-        showToast("Pengaturan sekolah berhasil disimpan ke Firestore.");
+        applyThemeColors({ ...state.schoolProfile, ...payload });
+        showToast("Pengaturan sekolah & tema warna berhasil disimpan ke Firestore.");
       } catch (err) {
         showToast("Gagal menyimpan pengaturan sekolah: " + err.message, "error");
       }
@@ -1445,7 +1626,7 @@
       const modal = document.getElementById('modal-container');
       if (!modal) return;
       modal.innerHTML = `
-        <div class="bg-amberWarm-card rounded-[26px] shadow-2xl border-2 border-amberWarm-border w-full ${maxWidthClass} my-auto overflow-hidden">
+        <div class="bg-white rounded-2xl border-2 border-black shadow-[8px_8px_0px_#000000] w-full ${maxWidthClass} my-auto overflow-hidden">
           ${htmlContent}
         </div>
       `;
@@ -1536,14 +1717,14 @@
               <p>Kepala Sekolah,</p>
               <div class="my-3 flex items-center gap-3">
                 ${isApproved ? `
-                  <div id="${qrContainerId}" class="p-1.5 border border-slate-300 bg-white inline-block"></div>
-                  <div class="text-[9pt] leading-tight text-slate-700 font-sans">
+                  <div id="${qrContainerId}" class="p-1.5 border border-black bg-white inline-block"></div>
+                  <div class="text-[9pt] leading-tight text-black font-sans">
                     <div class="font-bold text-emerald-800 uppercase">Ditandatangani Secara Elektronik</div>
                     <div>Kode: <span class="font-mono font-semibold">${escapeHtml(letter.verificationCode)}</span></div>
-                    <div class="text-[8pt] text-slate-500 mt-0.5">Validasi keaslian melalui Portal E-Surat</div>
+                    <div class="text-[8pt] text-slate-600 mt-0.5">Validasi keaslian melalui Portal E-Surat</div>
                   </div>
                 ` : `
-                  <div class="h-20 w-full border border-dashed border-amber-500 bg-amber-50/70 flex items-center justify-center text-center px-3 font-sans text-xs text-amber-900">
+                  <div class="h-20 w-full border-2 border-dashed border-black bg-amber-100 flex items-center justify-center text-center px-3 font-sans text-xs font-bold text-black">
                     [DRAF / BELUM DITANDATANGANI KEPALA SEKOLAH]
                   </div>
                 `}
@@ -1565,7 +1746,7 @@
         text: verifyUrl,
         width: 74,
         height: 74,
-        colorDark: "#2D2218",
+        colorDark: "#000000",
         colorLight: "#FFFFFF",
         correctLevel: QRCode.CorrectLevel.M
       });
@@ -1584,48 +1765,50 @@
         .join('');
 
       openModal(`
-        <div class="px-6 py-4 bg-amberWarm-honey text-white flex items-center justify-between">
+        <div class="px-6 py-4 bg-nb-yellow text-black border-b-2 border-black flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <i data-lucide="inbox" class="w-5 h-5"></i>
-            <h3 class="font-display font-bold text-lg">${item ? 'Edit Surat Masuk' : 'Catat Surat Masuk Baru'}</h3>
+            <div class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center">
+              <i data-lucide="inbox" class="w-4 h-4 stroke-[2.5]"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-lg">${item ? 'Edit Surat Masuk' : 'Catat Surat Masuk Baru'}</h3>
           </div>
-          <button onclick="window.esurat.closeModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center hover:bg-nb-pink transition"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
         </div>
-        <form id="form-incoming-letter" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scroll">
+        <form id="form-incoming-letter" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scroll bg-nb-bg">
           <input type="hidden" name="id" value="${item ? escapeHtml(item.id) : ''}" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Nomor Agenda</label>
-              <input type="text" name="agendaNumber" required value="${escapeHtml(item ? item.agendaNumber : nextAgenda)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-semibold outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Nomor Agenda</label>
+              <input type="text" name="agendaNumber" required value="${escapeHtml(item ? item.agendaNumber : nextAgenda)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-bold outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Nomor Surat Asal</label>
-              <input type="text" name="originNumber" required placeholder="Contoh: 420/102/DISDIK/2026" value="${escapeHtml(item?.originNumber || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Nomor Surat Asal</label>
+              <input type="text" name="originNumber" required placeholder="Contoh: 420/102/DISDIK/2026" value="${escapeHtml(item?.originNumber || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Instansi / Pengirim Surat</label>
-            <input type="text" name="sender" required placeholder="Nama Instansi atau Pengirim" value="${escapeHtml(item?.sender || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+            <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Instansi / Pengirim Surat</label>
+            <input type="text" name="sender" required placeholder="Nama Instansi atau Pengirim" value="${escapeHtml(item?.sender || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Perihal / Ringkasan Isi Surat</label>
-            <input type="text" name="subject" required placeholder="Perihal surat masuk" value="${escapeHtml(item?.subject || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+            <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Perihal / Ringkasan Isi Surat</label>
+            <input type="text" name="subject" required placeholder="Perihal surat masuk" value="${escapeHtml(item?.subject || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Tanggal Surat</label>
-              <input type="date" name="letterDate" required value="${escapeHtml(item?.letterDate || today)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Tanggal Surat</label>
+              <input type="date" name="letterDate" required value="${escapeHtml(item?.letterDate || today)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Tanggal Diterima</label>
-              <input type="date" name="receivedDate" required value="${escapeHtml(item?.receivedDate || today)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Tanggal Diterima</label>
+              <input type="date" name="receivedDate" required value="${escapeHtml(item?.receivedDate || today)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Sifat Surat</label>
-              <select name="urgency" class="amber-inset w-full px-3.5 py-2.5 text-sm font-semibold outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Sifat Surat</label>
+              <select name="urgency" class="nb-input w-full px-3.5 py-2.5 text-sm font-bold outline-none">
                 ${['Biasa', 'Penting', 'Segera', 'Rahasia'].map((u) => `<option value="${u}" ${item?.urgency === u ? 'selected' : ''}>${u}</option>`).join('')}
               </select>
             </div>
@@ -1633,27 +1816,27 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Kode Klasifikasi</label>
-              <select name="classificationCode" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Kode Klasifikasi</label>
+              <select name="classificationCode" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none">
                 <option value="">-- Pilih Klasifikasi --</option>
                 ${clsOptions}
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Tautan Scan / Drive (Opsional)</label>
-              <input type="url" name="attachmentUrl" placeholder="https://..." value="${escapeHtml(item?.attachmentUrl || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Tautan Scan / Drive (Opsional)</label>
+              <input type="url" name="attachmentUrl" placeholder="https://..." value="${escapeHtml(item?.attachmentUrl || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Catatan Administrasi</label>
-            <textarea name="notes" rows="2" placeholder="Catatan tambahan..." class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">${escapeHtml(item?.notes || '')}</textarea>
+            <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Catatan Administrasi</label>
+            <textarea name="notes" rows="2" placeholder="Catatan tambahan..." class="nb-input w-full px-3.5 py-2.5 text-sm outline-none">${escapeHtml(item?.notes || '')}</textarea>
           </div>
 
-          <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-amberWarm-border">
-            <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" id="btn-submit-incoming" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
-              <i data-lucide="save" class="w-4 h-4"></i> Simpan Surat Masuk
+          <div class="pt-3 flex items-center justify-end gap-2.5 border-t-2 border-black">
+            <button type="button" onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2.5 text-sm">Batal</button>
+            <button type="submit" id="btn-submit-incoming" class="nb-btn nb-btn-primary px-5 py-2.5 text-sm flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4 stroke-[2.5]"></i> Simpan Surat Masuk
             </button>
           </div>
         </form>
@@ -1695,35 +1878,35 @@
         .join('');
 
       const dispListHtml = dispositions.length === 0
-        ? `<div class="p-6 text-center amber-inset text-amberWarm-muted text-sm">Belum ada lembar disposisi untuk surat ini.</div>`
+        ? `<div class="p-6 text-center nb-inset text-nb-muted font-semibold text-sm">Belum ada lembar disposisi untuk surat ini.</div>`
         : dispositions.map((d, idx) => {
             const isTargetOrManager = state.currentUser?.id === d.toUserId || canAssign;
             const badgeStyle = d.status === 'Selesai'
-              ? 'bg-amberWarm-sage/15 text-amberWarm-sage border-amberWarm-sage/30'
+              ? 'bg-nb-mint text-black'
               : d.status === 'Sedang Diproses'
-              ? 'bg-amberWarm-peach/30 text-amberWarm-heading border-amberWarm-honey/40'
-              : 'bg-amberWarm-inset text-amberWarm-body border-amberWarm-border';
+              ? 'bg-nb-yellow text-black'
+              : 'bg-nb-inset text-black';
 
             return `
-              <div class="p-4 rounded-2xl border border-amberWarm-border bg-amberWarm-bg/70 space-y-2.5">
+              <div class="p-4 rounded-2xl border-2 border-black bg-white shadow-[3px_3px_0px_#000] space-y-2.5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amberWarm-honey">Diteruskan Kepada:</span>
-                    <h4 class="font-bold text-amberWarm-heading text-sm">${escapeHtml(d.toUserName)}</h4>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider nb-text-secondary">Diteruskan Kepada:</span>
+                    <h4 class="font-display font-extrabold text-black text-sm">${escapeHtml(d.toUserName)}</h4>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeStyle}">${escapeHtml(d.status)}</span>
+                  <span class="nb-badge px-3 py-1 text-xs ${badgeStyle}">${escapeHtml(d.status)}</span>
                 </div>
-                <p class="text-sm text-amberWarm-body bg-white p-3 rounded-xl border border-amberWarm-border">
-                  <span class="font-semibold text-amberWarm-heading">Instruksi:</span> "${escapeHtml(d.instruction)}"
+                <p class="text-sm text-black bg-nb-inset p-3 rounded-xl border-2 border-black">
+                  <span class="font-extrabold">Instruksi:</span> "${escapeHtml(d.instruction)}"
                 </p>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-xs text-amberWarm-muted">Diperbarui: ${formatDateIndo(d.updatedAt || d.createdAt)}</span>
+                  <span class="text-xs font-semibold text-nb-muted">Diperbarui: ${formatDateIndo(d.updatedAt || d.createdAt)}</span>
                   ${isTargetOrManager ? `
                     <div class="flex items-center gap-1.5">
-                      <label class="text-xs text-amberWarm-muted font-medium">Status:</label>
+                      <label class="text-xs text-black font-extrabold">Status:</label>
                       <select
                         onchange="window.esurat.updateDispStatus('${letter.id}', ${idx}, this.value)"
-                        class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-amberWarm-border bg-white text-amberWarm-heading outline-none"
+                        class="text-xs font-extrabold px-2.5 py-1.5 rounded-xl border-2 border-black bg-white text-black shadow-[2px_2px_0px_#000] outline-none"
                       >
                         ${['Belum Diproses', 'Sedang Diproses', 'Selesai']
                           .map((st) => `<option value="${st}" ${d.status === st ? 'selected' : ''}>${st}</option>`)
@@ -1737,30 +1920,32 @@
           }).join('');
 
       openModal(`
-        <div class="px-6 py-4 bg-amberWarm-honey text-white flex items-center justify-between">
+        <div class="px-6 py-4 bg-nb-purple text-white border-b-2 border-black flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <i data-lucide="git-branch" class="w-5 h-5"></i>
+            <div class="w-9 h-9 rounded-xl bg-nb-yellow text-black border-2 border-black flex items-center justify-center">
+              <i data-lucide="git-branch" class="w-4 h-4 stroke-[2.5]"></i>
+            </div>
             <div>
-              <h3 class="font-display font-bold text-lg">Detail & Lembar Disposisi Surat</h3>
-              <p class="text-xs text-amber-100">${escapeHtml(letter.agendaNumber)} • ${escapeHtml(letter.originNumber)}</p>
+              <h3 class="font-display font-extrabold text-lg">Detail & Lembar Disposisi Surat</h3>
+              <p class="text-xs font-bold text-white/90">${escapeHtml(letter.agendaNumber)} • ${escapeHtml(letter.originNumber)}</p>
             </div>
           </div>
-          <button onclick="window.esurat.closeModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white text-black border-2 border-black flex items-center justify-center hover:bg-nb-pink transition"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
         </div>
-        <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
-          <div class="p-4 rounded-2xl bg-amberWarm-inset border border-amberWarm-border space-y-2 text-sm">
+        <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll bg-nb-bg">
+          <div class="p-4 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] space-y-2 text-sm">
             <div class="flex flex-wrap justify-between gap-2">
-              <span class="font-bold text-amberWarm-heading text-base">${escapeHtml(letter.subject)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-amberWarm-heading border border-amberWarm-border">Sifat: ${escapeHtml(letter.urgency)}</span>
+              <span class="font-display font-extrabold text-black text-base">${escapeHtml(letter.subject)}</span>
+              <span class="nb-badge px-2.5 py-0.5 text-xs bg-nb-yellow text-black">Sifat: ${escapeHtml(letter.urgency)}</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-amberWarm-body text-xs">
-              <div><strong class="text-amberWarm-heading">Pengirim:</strong> ${escapeHtml(letter.sender)}</div>
-              <div><strong class="text-amberWarm-heading">Tgl Surat / Terima:</strong> ${formatDateIndo(letter.letterDate)} / ${formatDateIndo(letter.receivedDate)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-black text-xs">
+              <div><strong class="font-extrabold">Pengirim:</strong> ${escapeHtml(letter.sender)}</div>
+              <div><strong class="font-extrabold">Tgl Surat / Terima:</strong> ${formatDateIndo(letter.letterDate)} / ${formatDateIndo(letter.receivedDate)}</div>
             </div>
-            ${letter.notes ? `<p class="text-xs text-amberWarm-muted italic">Catatan: ${escapeHtml(letter.notes)}</p>` : ''}
+            ${letter.notes ? `<p class="text-xs text-nb-muted font-medium italic">Catatan: ${escapeHtml(letter.notes)}</p>` : ''}
             ${letter.attachmentUrl ? `
               <div class="pt-1">
-                <a href="${escapeHtml(letter.attachmentUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-bold text-amberWarm-honey hover:underline">
+                <a href="${escapeHtml(letter.attachmentUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-extrabold underline text-black">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Tautan Lampiran Dokumen
                 </a>
               </div>
@@ -1768,33 +1953,33 @@
           </div>
 
           ${canAssign ? `
-            <form id="form-add-disposition" class="p-4 rounded-2xl amber-inset space-y-3">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-amberWarm-heading flex items-center gap-1.5">
-                <i data-lucide="send" class="w-3.5 h-3.5 text-amberWarm-honey"></i> Teruskan Disposisi Baru
+            <form id="form-add-disposition" class="p-4 rounded-2xl nb-inset space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-black flex items-center gap-1.5">
+                <i data-lucide="send" class="w-3.5 h-3.5 stroke-[2.5]"></i> Teruskan Disposisi Baru
               </h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-medium text-amberWarm-body mb-1">Tujuan Disposisi (Guru / Staf)</label>
-                  <select name="toUserId" required class="w-full px-3 py-2 rounded-xl border border-amberWarm-border text-sm bg-white text-amberWarm-heading outline-none">
+                  <label class="block text-xs font-extrabold text-black mb-1">Tujuan Disposisi (Guru / Staf)</label>
+                  <select name="toUserId" required class="nb-input w-full px-3 py-2 text-sm font-semibold outline-none">
                     <option value="">-- Pilih Penerima Disposisi --</option>
                     ${userOptions}
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-amberWarm-body mb-1">Instruksi / Tindak Lanjut</label>
-                  <input type="text" name="instruction" required placeholder="Contoh: Harap hadiri & laporkan" class="w-full px-3 py-2 rounded-xl border border-amberWarm-border text-sm bg-white text-amberWarm-heading outline-none" />
+                  <label class="block text-xs font-extrabold text-black mb-1">Instruksi / Tindak Lanjut</label>
+                  <input type="text" name="instruction" required placeholder="Contoh: Harap hadiri & laporkan" class="nb-input w-full px-3 py-2 text-sm outline-none" />
                 </div>
               </div>
               <div class="flex justify-end">
-                <button type="submit" id="btn-submit-disp" class="amber-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Kirim Disposisi
+                <button type="submit" id="btn-submit-disp" class="nb-btn nb-btn-primary px-4 py-2 text-xs flex items-center gap-1.5">
+                  <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i> Kirim Disposisi
                 </button>
               </div>
             </form>
           ` : ''}
 
-          <div class="space-y-2.5">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-amberWarm-muted">Riwayat & Status Tindak Lanjut (${dispositions.length})</h4>
+          <div class="space-y-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-black">Riwayat & Status Tindak Lanjut (${dispositions.length})</h4>
             ${dispListHtml}
           </div>
         </div>
@@ -1853,41 +2038,43 @@
       const canDirectApprove = state.currentUser?.role === 'kepsek' || state.currentUser?.role === 'admin';
 
       openModal(`
-        <div class="px-6 py-4 bg-amberWarm-honey text-white flex items-center justify-between">
+        <div class="px-6 py-4 bg-nb-mint text-black border-b-2 border-black flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <i data-lucide="file-signature" class="w-5 h-5"></i>
-            <h3 class="font-display font-bold text-lg">${item ? 'Edit Surat Keluar' : 'Buat Surat Keluar & Generator Otomatis'}</h3>
+            <div class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center">
+              <i data-lucide="file-signature" class="w-4 h-4 stroke-[2.5]"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-lg">${item ? 'Edit Surat Keluar' : 'Buat Surat Keluar & Generator Otomatis'}</h3>
           </div>
-          <button onclick="window.esurat.closeModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center hover:bg-nb-pink transition"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
         </div>
-        <form id="form-outgoing-letter" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto custom-scroll">
+        <form id="form-outgoing-letter" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto custom-scroll bg-nb-bg">
           <input type="hidden" name="id" value="${item ? escapeHtml(item.id) : ''}" />
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Kode Klasifikasi</label>
-              <select id="out-cls-select" name="classificationCode" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Kode Klasifikasi</label>
+              <select id="out-cls-select" name="classificationCode" class="nb-input w-full px-3.5 py-2.5 text-sm font-semibold outline-none">
                 ${clsOptions || '<option value="421.3">421.3 — Umum</option>'}
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Nomor Surat Otomatis</label>
-              <input id="out-number-input" type="text" name="letterNumber" required value="${escapeHtml(autoNumber)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono font-bold text-amberWarm-heading outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Nomor Surat Otomatis</label>
+              <input id="out-number-input" type="text" name="letterNumber" required value="${escapeHtml(autoNumber)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-extrabold text-black outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Tanggal Surat</label>
-              <input id="out-date-input" type="date" name="letterDate" required value="${escapeHtml(item?.letterDate || today)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Tanggal Surat</label>
+              <input id="out-date-input" type="date" name="letterDate" required value="${escapeHtml(item?.letterDate || today)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Tujuan / Penerima Surat</label>
-              <input type="text" name="recipient" required placeholder="Contoh: Kepala Dinas Pendidikan" value="${escapeHtml(item?.recipient || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Tujuan / Penerima Surat</label>
+              <input type="text" name="recipient" required placeholder="Contoh: Kepala Dinas Pendidikan" value="${escapeHtml(item?.recipient || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Template Cepat</label>
-              <select id="out-template-select" name="templateType" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Template Cepat</label>
+              <select id="out-template-select" name="templateType" class="nb-input w-full px-3.5 py-2.5 text-sm font-semibold outline-none">
                 <option value="Surat Custom" ${item?.templateType === 'Surat Custom' ? 'selected' : ''}>-- Pilih Template Surat --</option>
                 ${Object.keys(LETTER_TEMPLATES).map((t) => `<option value="${t}" ${item?.templateType === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
@@ -1895,36 +2082,36 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Perihal Surat</label>
-            <input type="text" name="subject" required placeholder="Perihal resmi surat keluar" value="${escapeHtml(item?.subject || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+            <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Perihal Surat</label>
+            <input type="text" name="subject" required placeholder="Perihal resmi surat keluar" value="${escapeHtml(item?.subject || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Isi Badan Surat Resmi</label>
-            <textarea id="out-body-textarea" name="bodyContent" rows="8" required placeholder="Tuliskan isi surat resmi..." class="amber-inset w-full px-4 py-3 text-sm leading-relaxed outline-none">${escapeHtml(item?.bodyContent || '')}</textarea>
+            <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Isi Badan Surat Resmi</label>
+            <textarea id="out-body-textarea" name="bodyContent" rows="8" required placeholder="Tuliskan isi surat resmi..." class="nb-input w-full px-4 py-3 text-sm leading-relaxed outline-none">${escapeHtml(item?.bodyContent || '')}</textarea>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Status Pengajuan</label>
-              <select name="status" class="amber-inset w-full px-3.5 py-2.5 text-sm font-semibold outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Status Pengajuan</label>
+              <select name="status" class="nb-input w-full px-3.5 py-2.5 text-sm font-extrabold outline-none">
                 <option value="Draft" ${item?.status === 'Draft' ? 'selected' : ''}>Simpan sebagai Draft</option>
                 <option value="Menunggu Persetujuan" ${(!item || item?.status === 'Menunggu Persetujuan') ? 'selected' : ''}>Ajukan Persetujuan Kepsek</option>
                 ${canDirectApprove ? `<option value="Disetujui" ${item?.status === 'Disetujui' ? 'selected' : ''}>Setujui & TTD Digital (QR)</option>` : ''}
               </select>
             </div>
             ${!item ? `
-              <label class="flex items-center gap-2.5 text-xs text-amberWarm-body amber-inset p-3 cursor-pointer mt-5">
-                <input type="checkbox" name="incrementCounter" checked class="w-4 h-4 rounded accent-amber-600" />
+              <label class="flex items-center gap-2.5 text-xs font-bold text-black nb-inset p-3.5 cursor-pointer mt-5">
+                <input type="checkbox" name="incrementCounter" checked class="w-4 h-4 rounded accent-black" />
                 <span>Naikkan nomor urut agenda otomatis (+1)</span>
               </label>
             ` : '<div></div>'}
           </div>
 
-          <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-amberWarm-border">
-            <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" id="btn-submit-outgoing" class="amber-btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2">
-              <i data-lucide="check" class="w-4 h-4"></i> Simpan Surat Keluar
+          <div class="pt-3 flex items-center justify-end gap-2.5 border-t-2 border-black">
+            <button type="button" onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2.5 text-sm">Batal</button>
+            <button type="submit" id="btn-submit-outgoing" class="nb-btn nb-btn-mint px-5 py-2.5 text-sm flex items-center gap-2">
+              <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i> Simpan Surat Keluar
             </button>
           </div>
         </form>
@@ -1986,36 +2173,38 @@
       const sheetHtml = buildOfficialLetterHTML(letter, 'modal-qr-box');
 
       openModal(`
-        <div class="px-5 py-3.5 bg-amberWarm-heading text-white flex flex-wrap items-center justify-between gap-3">
+        <div class="px-5 py-3.5 bg-nb-yellow text-black border-b-2 border-black flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <i data-lucide="file-check-2" class="w-5 h-5 text-amberWarm-peach"></i>
+            <div class="w-9 h-9 rounded-xl bg-white border-2 border-black flex items-center justify-center">
+              <i data-lucide="file-check-2" class="w-5 h-5 stroke-[2.5]"></i>
+            </div>
             <div>
-              <h3 class="font-display font-bold text-base">Pratinjau Dokumen Resmi A4</h3>
-              <p class="text-xs text-amber-100">${escapeHtml(letter.letterNumber)} • Status: ${escapeHtml(letter.status)}</p>
+              <h3 class="font-display font-extrabold text-base">Pratinjau Dokumen Resmi A4</h3>
+              <p class="text-xs font-bold text-black/80">${escapeHtml(letter.letterNumber)} • Status: ${escapeHtml(letter.status)}</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
             ${canApprove ? `
-              <button onclick="window.esurat.approveLetter('${letter.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amberWarm-sage hover:brightness-105 text-white flex items-center gap-1.5">
-                <i data-lucide="badge-check" class="w-4 h-4"></i> Setujui & TTD QR
+              <button onclick="window.esurat.approveLetter('${letter.id}')" class="nb-btn nb-btn-mint px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <i data-lucide="badge-check" class="w-4 h-4 stroke-[2.5]"></i> Setujui & TTD QR
               </button>
-              <button onclick="window.esurat.rejectLetterPrompt('${letter.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amberWarm-coral hover:brightness-105 text-white flex items-center gap-1.5">
-                <i data-lucide="x-circle" class="w-4 h-4"></i> Tolak
+              <button onclick="window.esurat.rejectLetterPrompt('${letter.id}')" class="nb-btn nb-btn-pink px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <i data-lucide="x-circle" class="w-4 h-4 stroke-[2.5]"></i> Tolak
               </button>
             ` : ''}
-            <button onclick="window.esurat.printOfficialLetter('${letter.id}')" class="amber-btn-soft px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+            <button onclick="window.esurat.printOfficialLetter('${letter.id}')" class="nb-btn nb-btn-white px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4 stroke-[2.5]"></i> Cetak / PDF
             </button>
-            <button onclick="window.esurat.closeModal()" class="p-2 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center hover:bg-nb-pink"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
           </div>
         </div>
         ${letter.status === 'Ditolak' && letter.rejectionNote ? `
-          <div class="px-6 py-3 bg-amberWarm-coral/15 border-b border-amberWarm-coral/30 text-amberWarm-coral text-xs flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <div class="px-6 py-3 bg-nb-pink border-b-2 border-black text-black text-xs font-bold flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 stroke-[2.5]"></i>
             <span><strong>Catatan Penolakan:</strong> ${escapeHtml(letter.rejectionNote)}</span>
           </div>
         ` : ''}
-        <div class="p-4 sm:p-8 bg-amberWarm-inset max-h-[82vh] overflow-auto custom-scroll">
+        <div class="p-4 sm:p-8 bg-nb-inset max-h-[82vh] overflow-auto custom-scroll">
           <div class="min-w-[210mm]">${sheetHtml}</div>
         </div>
       `, 'max-w-5xl');
@@ -2038,18 +2227,18 @@
 
     function rejectLetterPrompt(letterId) {
       openModal(`
-        <div class="px-6 py-4 bg-amberWarm-coral text-white flex items-center justify-between">
-          <h3 class="font-display font-bold text-base">Tolak Pengajuan Surat</h3>
-          <button onclick="window.esurat.closeModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="px-6 py-4 bg-nb-pink text-black border-b-2 border-black flex items-center justify-between">
+          <h3 class="font-display font-extrabold text-base">Tolak Pengajuan Surat</h3>
+          <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
         </div>
-        <form id="form-reject-letter" class="p-6 space-y-4">
+        <form id="form-reject-letter" class="p-6 space-y-4 bg-nb-bg">
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Alasan / Catatan Revisi</label>
-            <textarea name="rejectionNote" rows="3" required placeholder="Tuliskan alasan penolakan..." class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none"></textarea>
+            <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Alasan / Catatan Revisi</label>
+            <textarea name="rejectionNote" rows="3" required placeholder="Tuliskan alasan penolakan..." class="nb-input w-full px-3.5 py-2.5 text-sm outline-none"></textarea>
           </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" id="btn-submit-reject" class="px-4 py-2 rounded-xl text-sm font-bold bg-amberWarm-coral text-white">Konfirmasi Tolak</button>
+          <div class="flex justify-end gap-2.5">
+            <button type="button" onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2 text-sm">Batal</button>
+            <button type="submit" id="btn-submit-reject" class="nb-btn nb-btn-pink px-4 py-2 text-sm">Konfirmasi Tolak</button>
           </div>
         </form>
       `, 'max-w-md');
@@ -2210,7 +2399,7 @@
           </table>
           <table border="1" style="border-collapse:collapse;">
             <thead>
-              <tr style="background-color:#F3B562; font-weight:bold;">
+              <tr style="background-color:#FFD100; font-weight:bold;">
                 ${headers.map((h) => `<th style="border:1px solid #000; padding:6px;">${escapeHtml(h)}</th>`).join('')}
               </tr>
             </thead>
@@ -2293,16 +2482,16 @@
     }
 
     // =========================================================================
-    // 10. RENDERERS HALAMAN (HONEY AMBER TACTILE DESIGN SYSTEM)
+    // 10. RENDERERS HALAMAN (NEO-BRUTALISM TUCKII UI DESIGN SYSTEM)
     // =========================================================================
     function renderPreviewBanner() {
       if (!IS_PREVIEW) return '';
       return `
-        <div class="bg-amberWarm-peach/35 border-b border-amberWarm-honey/35 text-amberWarm-heading px-4 py-2 text-xs font-semibold flex flex-wrap items-center justify-center gap-2">
-          <span class="inline-flex items-center gap-1.5 bg-amberWarm-honey text-white px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px]">
+        <div class="bg-nb-yellow border-b-2 border-black text-black px-4 py-2 text-xs font-extrabold flex flex-wrap items-center justify-center gap-2">
+          <span class="inline-flex items-center gap-1.5 bg-black text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider text-[10px]">
             <i data-lucide="flask-conical" class="w-3 h-3"></i> Mode Preview Aktif
           </span>
-          <span>Data uji coba memori lokal. Setel <code class="bg-amberWarm-card px-1.5 py-0.5 rounded font-mono border border-amberWarm-border">IS_PREVIEW = false</code> untuk produksi Firebase.</span>
+          <span>Data uji coba memori lokal. Setel <code class="bg-white px-1.5 py-0.5 rounded font-mono border border-black">IS_PREVIEW = false</code> untuk produksi Firebase.</span>
         </div>
       `;
     }
@@ -2317,19 +2506,19 @@
       return `
         <div class="${isPublic ? 'max-w-xl mx-auto py-8 px-4' : 'max-w-2xl mx-auto space-y-6'}">
           ${isPublic ? `
-            <button onclick="window.esurat.togglePublicVerify(false)" class="mb-4 amber-card px-4 py-2.5 text-sm font-bold text-amberWarm-heading inline-flex items-center gap-2">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Login
+            <button onclick="window.esurat.togglePublicVerify(false)" class="mb-4 nb-btn nb-btn-white px-4 py-2.5 text-sm inline-flex items-center gap-2">
+              <i data-lucide="arrow-left" class="w-4 h-4 stroke-[2.5]"></i> Kembali ke Login
             </button>
           ` : ''}
 
-          <div class="amber-card p-6 sm:p-8 space-y-6">
+          <div class="nb-card p-6 sm:p-8 space-y-6">
             <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-amberWarm-sage/15 text-amberWarm-sage flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
+              <div class="w-12 h-12 rounded-2xl bg-nb-mint border-2 border-black shadow-[3px_3px_0px_#000] text-black flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-6 h-6 stroke-[2.5]"></i>
               </div>
               <div>
-                <h2 class="font-display font-bold text-xl text-amberWarm-heading">Verifikasi Keaslian Surat Digital</h2>
-                <p class="text-sm text-amberWarm-muted">Masukkan Kode Verifikasi unik pada QR Code surat resmi.</p>
+                <h2 class="font-display font-extrabold text-xl text-black">Verifikasi Keaslian Surat Digital</h2>
+                <p class="text-sm text-nb-muted font-medium">Masukkan Kode Verifikasi unik pada QR Code surat resmi.</p>
               </div>
             </div>
 
@@ -2340,48 +2529,48 @@
                 value="${escapeHtml(state.verifyCodeInput)}"
                 placeholder="Contoh: VRF-SMAN1-2026-1024"
                 required
-                class="amber-inset flex-1 px-4 py-3 font-mono text-sm uppercase tracking-wider outline-none"
+                class="nb-input flex-1 px-4 py-3 font-mono font-bold text-sm uppercase tracking-wider outline-none"
               />
-              <button type="submit" id="btn-submit-verify" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="search" class="w-4 h-4"></i> Cek Validitas
+              <button type="submit" id="btn-submit-verify" class="nb-btn nb-btn-primary px-6 py-3 text-sm flex items-center justify-center gap-2">
+                <i data-lucide="search" class="w-4 h-4 stroke-[2.5]"></i> Cek Validitas
               </button>
             </form>
 
             ${hasSearched ? (matched && matched.status === 'Disetujui' ? `
-              <div class="p-5 rounded-2xl bg-amberWarm-sage/10 border border-amberWarm-sage/30 space-y-3">
-                <div class="flex items-center gap-2.5 text-amberWarm-sage font-bold text-base">
-                  <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              <div class="p-5 rounded-2xl bg-nb-mint border-2 border-black shadow-[4px_4px_0px_#000] space-y-3">
+                <div class="flex items-center gap-2.5 text-black font-display font-extrabold text-base">
+                  <i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2.5]"></i>
                   <span>DOKUMEN TERVERIFIKASI ASLI & SAH</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-amberWarm-card p-4 rounded-2xl border border-amberWarm-border">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-white p-4 rounded-2xl border-2 border-black">
                   <div>
-                    <span class="text-xs text-amberWarm-muted block">Nomor Surat Resmi</span>
-                    <span class="font-bold text-amberWarm-heading font-mono">${escapeHtml(matched.letterNumber)}</span>
+                    <span class="text-xs font-bold text-nb-muted block">Nomor Surat Resmi</span>
+                    <span class="font-extrabold text-black font-mono">${escapeHtml(matched.letterNumber)}</span>
                   </div>
                   <div>
-                    <span class="text-xs text-amberWarm-muted block">Tanggal Penerbitan</span>
-                    <span class="font-semibold text-amberWarm-body">${formatDateIndo(matched.letterDate)}</span>
+                    <span class="text-xs font-bold text-nb-muted block">Tanggal Penerbitan</span>
+                    <span class="font-bold text-black">${formatDateIndo(matched.letterDate)}</span>
                   </div>
                   <div class="sm:col-span-2">
-                    <span class="text-xs text-amberWarm-muted block">Perihal Dokumen</span>
-                    <span class="font-semibold text-amberWarm-heading">${escapeHtml(matched.subject)}</span>
+                    <span class="text-xs font-bold text-nb-muted block">Perihal Dokumen</span>
+                    <span class="font-extrabold text-black">${escapeHtml(matched.subject)}</span>
                   </div>
                   <div>
-                    <span class="text-xs text-amberWarm-muted block">Tujuan Surat</span>
-                    <span class="text-amberWarm-body">${escapeHtml(matched.recipient)}</span>
+                    <span class="text-xs font-bold text-nb-muted block">Tujuan Surat</span>
+                    <span class="font-bold text-black">${escapeHtml(matched.recipient)}</span>
                   </div>
                   <div>
-                    <span class="text-xs text-amberWarm-muted block">Penandatangan Sah</span>
-                    <span class="font-bold text-amberWarm-heading">${escapeHtml(matched.approvedBy)}</span>
+                    <span class="text-xs font-bold text-nb-muted block">Penandatangan Sah</span>
+                    <span class="font-extrabold text-black">${escapeHtml(matched.approvedBy)}</span>
                   </div>
                 </div>
               </div>
             ` : `
-              <div class="p-5 rounded-2xl bg-amberWarm-coral/10 border border-amberWarm-coral/30 flex items-start gap-3 text-amberWarm-coral">
-                <i data-lucide="x-octagon" class="w-6 h-6 shrink-0 mt-0.5"></i>
+              <div class="p-5 rounded-2xl bg-nb-pink border-2 border-black shadow-[4px_4px_0px_#000] flex items-start gap-3 text-black">
+                <i data-lucide="x-octagon" class="w-6 h-6 shrink-0 mt-0.5 stroke-[2.5]"></i>
                 <div>
-                  <h4 class="font-bold text-sm">Kode Verifikasi Tidak Ditemukan atau Belum Disahkan</h4>
-                  <p class="text-xs mt-1 text-amberWarm-body">Periksa kembali kode verifikasi atau hubungi bagian Tata Usaha sekolah.</p>
+                  <h4 class="font-display font-extrabold text-sm">Kode Verifikasi Tidak Ditemukan atau Belum Disahkan</h4>
+                  <p class="text-xs mt-1 font-semibold">Periksa kembali kode verifikasi atau hubungi bagian Tata Usaha sekolah.</p>
                 </div>
               </div>
             `) : ''}
@@ -2394,7 +2583,7 @@
       if (state.publicVerifyMode) {
         return `
           ${renderPreviewBanner()}
-          <div class="min-h-screen bg-amberWarm-bg flex flex-col justify-center">
+          <div class="min-h-screen bg-nb-bg flex flex-col justify-center">
             ${renderVerifySection(true)}
           </div>
         `;
@@ -2405,109 +2594,113 @@
 
       return `
         ${renderPreviewBanner()}
-        <div class="min-h-screen bg-amberWarm-bg flex items-center justify-center p-4 sm:p-6">
-          <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 amber-card overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3">
+        <div class="min-h-screen bg-nb-bg flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+          <!-- Dekorasi Neo-Brutalism Geometris (Tuckii Backdrop Style) -->
+          <div class="hidden sm:block fixed -left-16 top-16 w-48 h-48 rounded-full bg-nb-pink border-2 border-black pointer-events-none"></div>
+          <div class="hidden sm:block fixed -right-12 bottom-10 w-64 h-64 rounded-3xl rotate-12 bg-nb-yellow border-2 border-black pointer-events-none"></div>
 
-            <!-- Left Warm Honey Panel -->
-            <div class="lg:col-span-5 bg-amberWarm-inset border border-amberWarm-border rounded-[20px] p-7 flex flex-col justify-between">
+          <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white border-2 border-black rounded-[24px] shadow-[8px_8px_0px_#000000] overflow-hidden p-2.5 sm:p-4 gap-3 sm:gap-4">
+
+            <!-- Left Bright Yellow Panel -->
+            <div class="lg:col-span-5 bg-nb-yellow border-2 border-black rounded-[18px] p-7 flex flex-col justify-between">
               <div class="space-y-4">
-                <div class="inline-flex items-center gap-2 bg-amberWarm-card px-3.5 py-1.5 rounded-2xl border border-amberWarm-border shadow-xs">
-                  <i data-lucide="mail-check" class="w-4 h-4 text-amberWarm-honey"></i>
-                  <span class="font-display font-bold text-xs text-amberWarm-heading">E-Surat Sekolah</span>
+                <div class="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000]">
+                  <i data-lucide="mail-check" class="w-4 h-4 text-black stroke-[2.5]"></i>
+                  <span class="font-display font-extrabold text-xs text-black">E-Surat Sekolah</span>
                 </div>
 
-                <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-amberWarm-heading leading-tight">
-                  Administrasi Persuratan Hangat & Terukur
+                <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-black leading-[1.08] tracking-tight">
+                  Catat surat.<br/>Lacak cepat.
                 </h1>
-                <p class="text-sm text-amberWarm-body leading-relaxed">
+                <p class="text-sm font-semibold text-black/85 leading-relaxed">
                   Kelola agenda surat masuk, disposisi pimpinan, nomor surat otomatis, dan pengesahan QR Code dalam satu ruang kerja.
                 </p>
 
                 <div class="space-y-2.5 pt-2">
-                  <div class="p-3 rounded-2xl bg-amberWarm-card border border-amberWarm-border flex items-center gap-3 text-xs font-semibold text-amberWarm-heading">
-                    <span class="w-8 h-8 rounded-xl bg-amberWarm-peach/30 flex items-center justify-center text-amberWarm-honey shrink-0">
-                      <i data-lucide="inbox" class="w-4 h-4"></i>
+                  <div class="p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center gap-3 text-xs font-extrabold text-black">
+                    <span class="w-8 h-8 rounded-xl bg-nb-sky border-2 border-black flex items-center justify-center text-black shrink-0">
+                      <i data-lucide="inbox" class="w-4 h-4 stroke-[2.5]"></i>
                     </span>
                     <span>Surat Masuk & Lembar Disposisi</span>
                   </div>
-                  <div class="p-3 rounded-2xl bg-amberWarm-card border border-amberWarm-border flex items-center gap-3 text-xs font-semibold text-amberWarm-heading">
-                    <span class="w-8 h-8 rounded-xl bg-amberWarm-sage/15 flex items-center justify-center text-amberWarm-sage shrink-0">
-                      <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  <div class="p-3 rounded-2xl bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center gap-3 text-xs font-extrabold text-black">
+                    <span class="w-8 h-8 rounded-xl bg-nb-mint border-2 border-black flex items-center justify-center text-black shrink-0">
+                      <i data-lucide="qr-code" class="w-4 h-4 stroke-[2.5]"></i>
                     </span>
                     <span>Surat Keluar & Validasi QR Code</span>
                   </div>
                 </div>
               </div>
 
-              <div class="pt-6 mt-6 border-t border-amberWarm-border">
-                <button onclick="window.esurat.togglePublicVerify(true)" class="w-full py-2.5 px-4 rounded-2xl bg-amberWarm-card hover:bg-white border border-amberWarm-border text-amberWarm-heading text-xs font-bold flex items-center justify-center gap-2">
-                  <i data-lucide="shield-check" class="w-4 h-4 text-amberWarm-sage"></i> Cek Keaslian Surat (QR)
+              <div class="pt-6 mt-6 border-t-2 border-black">
+                <button onclick="window.esurat.togglePublicVerify(true)" class="nb-btn nb-btn-white w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 stroke-[2.5]"></i> Cek Keaslian Surat (QR)
                 </button>
               </div>
             </div>
 
             <!-- Right Login Form -->
-            <div class="lg:col-span-7 bg-amberWarm-card rounded-[20px] p-6 sm:p-9 flex flex-col justify-center">
+            <div class="lg:col-span-7 bg-white rounded-[18px] p-5 sm:p-8 flex flex-col justify-center">
               <div class="mb-5">
-                <span class="text-xs font-bold uppercase tracking-wider text-amberWarm-honey">${escapeHtml(p.schoolName)}</span>
-                <h2 class="font-display font-bold text-2xl text-amberWarm-heading mt-0.5">Masuk ke Sistem</h2>
-                <p class="text-sm text-amberWarm-muted">Pilih tab login sesuai peran akun Anda.</p>
+                <span class="nb-badge inline-block px-3 py-0.5 text-[11px] uppercase tracking-wider bg-nb-purple text-white">${escapeHtml(p.schoolName)}</span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-black mt-2">Masuk ke Sistem</h2>
+                <p class="text-sm font-medium text-nb-muted">Pilih tab login sesuai peran akun Anda.</p>
               </div>
 
-              <div class="grid grid-cols-2 p-1.5 amber-inset mb-6">
+              <div class="grid grid-cols-2 p-1.5 nb-inset gap-1.5 mb-6">
                 <button
                   type="button"
                   onclick="window.esurat.switchLoginTab('staff')"
-                  class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${isStaff ? 'bg-amberWarm-card text-amberWarm-heading shadow-xs' : 'text-amberWarm-muted'}"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${isStaff ? 'bg-nb-yellow text-black border-2 border-black shadow-[2px_2px_0px_#000]' : 'text-nb-muted hover:text-black'}"
                 >
-                  <i data-lucide="users" class="w-4 h-4"></i> Kepsek / Guru / Staf
+                  <i data-lucide="users" class="w-4 h-4 stroke-[2.5]"></i> Kepsek / Guru / Staf
                 </button>
                 <button
                   type="button"
                   onclick="window.esurat.switchLoginTab('admin')"
-                  class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${!isStaff ? 'bg-amberWarm-card text-amberWarm-heading shadow-xs' : 'text-amberWarm-muted'}"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 ${!isStaff ? 'bg-nb-yellow text-black border-2 border-black shadow-[2px_2px_0px_#000]' : 'text-nb-muted hover:text-black'}"
                 >
-                  <i data-lucide="shield" class="w-4 h-4"></i> Admin / TU
+                  <i data-lucide="shield" class="w-4 h-4 stroke-[2.5]"></i> Admin / TU
                 </button>
               </div>
 
               ${isStaff ? `
                 <form id="form-login-staff" class="space-y-4">
                   <div>
-                    <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">NIP / Username Pegawai</label>
-                    <input type="text" name="username" required placeholder="Masukkan NIP atau Username" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
+                    <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">NIP / Username Pegawai</label>
+                    <input type="text" name="username" required placeholder="Masukkan NIP atau Username" class="nb-input w-full px-4 py-3 text-sm font-semibold outline-none" />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                    <input type="password" name="password" required placeholder="••••••••" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
+                    <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                    <input type="password" name="password" required placeholder="••••••••" class="nb-input w-full px-4 py-3 text-sm outline-none" />
                   </div>
-                  <button type="submit" id="btn-login-staff" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Dashboard
+                  <button type="submit" id="btn-login-staff" class="nb-btn nb-btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4 stroke-[2.5]"></i> Masuk ke Dashboard
                   </button>
                 </form>
               ` : `
                 <form id="form-login-admin" class="space-y-4">
                   <div>
-                    <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Email Administrator</label>
-                    <input type="email" name="email" required placeholder="admin@sekolah.sch.id" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
+                    <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Email Administrator</label>
+                    <input type="email" name="email" required placeholder="admin@sekolah.sch.id" class="nb-input w-full px-4 py-3 text-sm font-semibold outline-none" />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-amberWarm-body uppercase tracking-wider mb-1.5">Password Admin</label>
-                    <input type="password" name="password" required placeholder="••••••••" class="amber-inset w-full px-4 py-3 text-sm outline-none" />
+                    <label class="block text-xs font-extrabold text-black uppercase tracking-wider mb-1.5">Password Admin</label>
+                    <input type="password" name="password" required placeholder="••••••••" class="nb-input w-full px-4 py-3 text-sm outline-none" />
                   </div>
-                  <button type="submit" id="btn-login-admin" class="amber-btn-primary w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i> Masuk sebagai Admin
+                  <button type="submit" id="btn-login-admin" class="nb-btn nb-btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 stroke-[2.5]"></i> Masuk sebagai Admin
                   </button>
                 </form>
               `}
 
               ${IS_PREVIEW ? `
-                <div class="mt-6 p-3.5 rounded-2xl bg-amberWarm-inset border border-amberWarm-border text-xs space-y-2">
-                  <div class="font-bold text-amberWarm-heading">Login Cepat Preview:</div>
+                <div class="mt-6 p-4 rounded-2xl nb-inset text-xs space-y-2.5">
+                  <div class="font-extrabold text-black uppercase tracking-wider">Login Cepat Preview:</div>
                   <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="window.esurat.quickDemoLogin('admin')" class="p-2 rounded-xl bg-amberWarm-card border border-amberWarm-border font-bold text-amberWarm-honey hover:bg-white">Admin TU</button>
-                    <button type="button" onclick="window.esurat.quickDemoLogin('kepsek')" class="p-2 rounded-xl bg-amberWarm-card border border-amberWarm-border font-bold text-amberWarm-sage hover:bg-white">Kepsek</button>
-                    <button type="button" onclick="window.esurat.quickDemoLogin('guru')" class="p-2 rounded-xl bg-amberWarm-card border border-amberWarm-border font-bold text-amberWarm-heading hover:bg-white">Guru/Waka</button>
+                    <button type="button" onclick="window.esurat.quickDemoLogin('admin')" class="nb-btn nb-btn-primary py-2 px-2 text-xs">Admin TU</button>
+                    <button type="button" onclick="window.esurat.quickDemoLogin('kepsek')" class="nb-btn nb-btn-mint py-2 px-2 text-xs">Kepsek</button>
+                    <button type="button" onclick="window.esurat.quickDemoLogin('guru')" class="nb-btn nb-btn-white py-2 px-2 text-xs">Guru/Waka</button>
                   </div>
                 </div>
               ` : ''}
@@ -2542,91 +2735,118 @@
       const maxVal = Math.max(totalIn, totalOut, approvedOut, pendingApproval, 1);
 
       return `
-        <div class="space-y-6">
-          <!-- Hero Greeting Card -->
-          <div class="amber-card p-6 bg-amberWarm-inset flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amberWarm-card text-amberWarm-honey border border-amberWarm-border">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${escapeHtml(state.currentUser?.position || 'Pengguna')}
+        <div class="space-y-7">
+          <!-- Hero Greeting Card (Tuckii Bold Headline + Quick Action Bar) -->
+          <div class="nb-card p-6 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="nb-badge inline-flex items-center gap-1.5 text-xs px-3 py-1 bg-nb-yellow text-black">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 stroke-[2.5]"></i> ${escapeHtml(state.currentUser?.position || 'Pengguna')}
               </span>
-              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-amberWarm-heading">
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-black tracking-tight">
                 Halo, ${escapeHtml(state.currentUser?.fullName)}!
               </h1>
-              <p class="text-sm text-amberWarm-body">
+              <p class="text-sm font-medium text-nb-muted">
                 Ringkasan administrasi persuratan ${escapeHtml(state.schoolProfile.schoolName)}.
               </p>
             </div>
-            <div class="flex flex-wrap gap-2.5">
-              <button onclick="window.esurat.setTab('incoming'); window.esurat.openIncomingModal();" class="amber-btn-soft px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Catat Surat Masuk
+            <div class="flex flex-wrap gap-3">
+              <button onclick="window.esurat.setTab('incoming'); window.esurat.openIncomingModal();" class="nb-btn nb-btn-white px-4 py-3 text-xs sm:text-sm flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i> Catat Surat Masuk
               </button>
-              <button onclick="window.esurat.setTab('outgoing'); window.esurat.openOutgoingModal();" class="amber-btn-primary px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
-                <i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat Surat Keluar
+              <button onclick="window.esurat.setTab('outgoing'); window.esurat.openOutgoingModal();" class="nb-btn nb-btn-primary px-4 py-3 text-xs sm:text-sm flex items-center gap-2">
+                <i data-lucide="file-plus-2" class="w-4 h-4 stroke-[2.5]"></i> Buat Surat Keluar
               </button>
             </div>
           </div>
 
-          <!-- 4 Tactile KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div onclick="window.esurat.setTab('incoming')" class="amber-card p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-amberWarm-peach/30 text-amberWarm-honey flex items-center justify-center">
-                  <i data-lucide="inbox" class="w-5 h-5"></i>
+          <!-- 4 Tuckii Folder-Tab KPI Cards -->
+          <div>
+            <h2 class="font-display font-extrabold text-base text-black mb-3">Koleksi & Ringkasan Arsip</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Folder 1: Surat Masuk -->
+              <div onclick="window.esurat.setTab('incoming')" class="nb-folder-wrap cursor-pointer">
+                <div class="nb-folder-tab bg-nb-sky"></div>
+                <div class="nb-folder-body p-4 sm:p-5">
+                  <div class="flex items-start justify-between gap-2 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-nb-sky border-2 border-black text-black flex items-center justify-center shrink-0">
+                      <i data-lucide="inbox" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">${totalIn}</div>
+                      <span class="text-[11px] font-bold text-nb-muted">surat</span>
+                    </div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm sm:text-base text-black">Surat Masuk</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amberWarm-inset text-amberWarm-body border border-amberWarm-border">Masuk</span>
               </div>
-              <div class="font-display font-extrabold text-3xl text-amberWarm-heading">${totalIn}</div>
-              <div class="text-xs text-amberWarm-muted mt-1">Surat Masuk Tercatat</div>
-            </div>
 
-            <div onclick="window.esurat.setTab('outgoing')" class="amber-card p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-amberWarm-sage/15 text-amberWarm-sage flex items-center justify-center">
-                  <i data-lucide="send" class="w-5 h-5"></i>
+              <!-- Folder 2: Surat Keluar -->
+              <div onclick="window.esurat.setTab('outgoing')" class="nb-folder-wrap cursor-pointer">
+                <div class="nb-folder-tab bg-nb-mint"></div>
+                <div class="nb-folder-body p-4 sm:p-5">
+                  <div class="flex items-start justify-between gap-2 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-nb-mint border-2 border-black text-black flex items-center justify-center shrink-0">
+                      <i data-lucide="send" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">${totalOut}</div>
+                      <span class="text-[11px] font-bold text-nb-muted">${approvedOut} sah QR</span>
+                    </div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm sm:text-base text-black">Surat Keluar</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amberWarm-sage/15 text-amberWarm-sage">Keluar</span>
               </div>
-              <div class="font-display font-extrabold text-3xl text-amberWarm-heading">${totalOut}</div>
-              <div class="text-xs text-amberWarm-muted mt-1">Surat Keluar (${approvedOut} Sah)</div>
-            </div>
 
-            <div onclick="window.esurat.setTab('outgoing')" class="amber-card p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-amberWarm-honey/20 text-amberWarm-honey flex items-center justify-center">
-                  <i data-lucide="clock" class="w-5 h-5"></i>
+              <!-- Folder 3: Menunggu TTD -->
+              <div onclick="window.esurat.setTab('outgoing')" class="nb-folder-wrap cursor-pointer">
+                <div class="nb-folder-tab bg-nb-pink"></div>
+                <div class="nb-folder-body p-4 sm:p-5">
+                  <div class="flex items-start justify-between gap-2 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-nb-pink border-2 border-black text-black flex items-center justify-center shrink-0">
+                      <i data-lucide="clock" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">${pendingApproval}</div>
+                      ${pendingApproval > 0 ? `<span class="inline-block px-1.5 py-0.5 rounded bg-nb-pink border border-black text-[10px] font-extrabold text-black">PENDING</span>` : `<span class="text-[11px] font-bold text-nb-muted">antrean</span>`}
+                    </div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm sm:text-base text-black">Menunggu TTD</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amberWarm-peach/30 text-amberWarm-heading">Pending</span>
               </div>
-              <div class="font-display font-extrabold text-3xl text-amberWarm-heading">${pendingApproval}</div>
-              <div class="text-xs text-amberWarm-muted mt-1">Menunggu TTD Kepsek</div>
-            </div>
 
-            <div onclick="window.esurat.setTab('incoming')" class="amber-card p-5 cursor-pointer">
-              <div class="flex items-center justify-between mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-amberWarm-inset text-amberWarm-heading flex items-center justify-center border border-amberWarm-border">
-                  <i data-lucide="git-branch" class="w-5 h-5"></i>
+              <!-- Folder 4: Disposisi Aktif -->
+              <div onclick="window.esurat.setTab('incoming')" class="nb-folder-wrap cursor-pointer">
+                <div class="nb-folder-tab bg-nb-purple"></div>
+                <div class="nb-folder-body p-4 sm:p-5">
+                  <div class="flex items-start justify-between gap-2 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-nb-purple border-2 border-black text-white flex items-center justify-center shrink-0">
+                      <i data-lucide="git-branch" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-extrabold text-2xl sm:text-3xl text-black leading-none">${activeDispositions}</div>
+                      <span class="text-[11px] font-bold text-nb-muted">berjalan</span>
+                    </div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm sm:text-base text-black">Disposisi Aktif</div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amberWarm-inset text-amberWarm-heading border border-amberWarm-border">Aktif</span>
               </div>
-              <div class="font-display font-extrabold text-3xl text-amberWarm-heading">${activeDispositions}</div>
-              <div class="text-xs text-amberWarm-muted mt-1">Disposisi Berjalan</div>
             </div>
           </div>
 
           ${myDispositions.length > 0 ? `
-            <div class="amber-card p-5 bg-amberWarm-inset border-amberWarm-honey/50 space-y-3">
-              <h3 class="font-display font-bold text-base text-amberWarm-heading flex items-center gap-2">
-                <i data-lucide="bell-ring" class="w-5 h-5 text-amberWarm-honey"></i> Disposisi Untuk Anda (${myDispositions.length})
+            <div class="nb-card p-5 bg-nb-yellow space-y-3">
+              <h3 class="font-display font-extrabold text-base text-black flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-5 h-5 stroke-[2.5]"></i> Disposisi Untuk Anda (${myDispositions.length})
               </h3>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${myDispositions.map(({ letter, disp }) => `
-                  <div class="bg-amberWarm-card p-4 rounded-2xl border border-amberWarm-border flex items-start justify-between gap-3">
+                  <div class="bg-white p-4 rounded-2xl border-2 border-black shadow-[3px_3px_0px_#000] flex items-start justify-between gap-3">
                     <div class="space-y-1">
-                      <span class="text-[11px] font-bold text-amberWarm-honey">${escapeHtml(letter.agendaNumber)} • ${escapeHtml(letter.sender)}</span>
-                      <div class="font-bold text-sm text-amberWarm-heading line-clamp-1">${escapeHtml(letter.subject)}</div>
-                      <p class="text-xs text-amberWarm-body italic">"${escapeHtml(disp.instruction)}"</p>
+                      <span class="text-[11px] font-extrabold uppercase text-black">${escapeHtml(letter.agendaNumber)} • ${escapeHtml(letter.sender)}</span>
+                      <div class="font-display font-extrabold text-sm text-black line-clamp-1">${escapeHtml(letter.subject)}</div>
+                      <p class="text-xs font-medium text-nb-muted italic">"${escapeHtml(disp.instruction)}"</p>
                     </div>
-                    <button onclick="window.esurat.openDispositionModal('${letter.id}')" class="amber-btn-primary px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">
+                    <button onclick="window.esurat.openDispositionModal('${letter.id}')" class="nb-btn nb-btn-mint px-3 py-1.5 text-xs shrink-0">
                       Proses
                     </button>
                   </div>
@@ -2637,46 +2857,46 @@
 
           <!-- Chart Summary & Recent Activity -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 amber-card p-6 space-y-5">
+            <div class="lg:col-span-5 nb-card p-6 space-y-5">
               <div>
-                <h3 class="font-display font-bold text-lg text-amberWarm-heading">Ringkasan Data</h3>
-                <p class="text-xs text-amberWarm-muted">Distribusi arsip surat masuk, keluar sah, dan antrean.</p>
+                <h3 class="font-display font-extrabold text-lg text-black">Ringkasan Data</h3>
+                <p class="text-xs font-medium text-nb-muted">Distribusi arsip surat masuk, keluar sah, dan antrean.</p>
               </div>
               <div class="space-y-4">
                 <div>
-                  <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-amberWarm-body">Surat Masuk</span>
-                    <span class="text-amberWarm-honey">${totalIn}</span>
+                  <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                    <span class="text-black">Surat Masuk</span>
+                    <span class="text-black">${totalIn}</span>
                   </div>
-                  <div class="w-full h-3 bg-amberWarm-inset rounded-full overflow-hidden">
-                    <div class="h-full bg-amberWarm-honey rounded-full" style="width: ${Math.round((totalIn / maxVal) * 100)}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-amberWarm-body">Surat Keluar Sah (QR)</span>
-                    <span class="text-amberWarm-sage">${approvedOut}</span>
-                  </div>
-                  <div class="w-full h-3 bg-amberWarm-inset rounded-full overflow-hidden">
-                    <div class="h-full bg-amberWarm-sage rounded-full" style="width: ${Math.round((approvedOut / maxVal) * 100)}%"></div>
+                  <div class="w-full h-4 bg-nb-inset border-2 border-black rounded-full overflow-hidden">
+                    <div class="h-full bg-nb-sky border-r-2 border-black" style="width: ${Math.round((totalIn / maxVal) * 100)}%"></div>
                   </div>
                 </div>
                 <div>
-                  <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-amberWarm-body">Menunggu Persetujuan</span>
-                    <span class="text-amberWarm-heading">${pendingApproval}</span>
+                  <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                    <span class="text-black">Surat Keluar Sah (QR)</span>
+                    <span class="text-black">${approvedOut}</span>
                   </div>
-                  <div class="w-full h-3 bg-amberWarm-inset rounded-full overflow-hidden">
-                    <div class="h-full bg-amberWarm-peach rounded-full" style="width: ${Math.round((pendingApproval / maxVal) * 100)}%"></div>
+                  <div class="w-full h-4 bg-nb-inset border-2 border-black rounded-full overflow-hidden">
+                    <div class="h-full bg-nb-mint border-r-2 border-black" style="width: ${Math.round((approvedOut / maxVal) * 100)}%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                    <span class="text-black">Menunggu Persetujuan</span>
+                    <span class="text-black">${pendingApproval}</span>
+                  </div>
+                  <div class="w-full h-4 bg-nb-inset border-2 border-black rounded-full overflow-hidden">
+                    <div class="h-full bg-nb-yellow border-r-2 border-black" style="width: ${Math.round((pendingApproval / maxVal) * 100)}%"></div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="lg:col-span-7 amber-card p-6 space-y-4">
+            <div class="lg:col-span-7 nb-card p-6 space-y-4">
               <div>
-                <h3 class="font-display font-bold text-lg text-amberWarm-heading">Aktivitas Terkini</h3>
-                <p class="text-xs text-amberWarm-muted">Pembaruan surat masuk dan surat keluar terbaru.</p>
+                <h3 class="font-display font-extrabold text-lg text-black">Aktivitas Terkini</h3>
+                <p class="text-xs font-medium text-nb-muted">Pembaruan surat masuk dan surat keluar terbaru.</p>
               </div>
               <div class="space-y-3">
                 ${[
@@ -2686,25 +2906,25 @@
                   .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
                   .slice(0, 5)
                   .map((act) => `
-                    <div class="amber-inset p-3.5 flex items-center justify-between gap-3">
+                    <div class="nb-inset p-3.5 flex items-center justify-between gap-3 bg-white">
                       <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${act.type === 'IN' ? 'bg-amberWarm-peach/30 text-amberWarm-honey' : 'bg-amberWarm-sage/15 text-amberWarm-sage'}">
-                          <i data-lucide="${act.type === 'IN' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                        <div class="w-10 h-10 rounded-xl border-2 border-black flex items-center justify-center shrink-0 ${act.type === 'IN' ? 'bg-nb-sky text-black' : 'bg-nb-mint text-black'}">
+                          <i data-lucide="${act.type === 'IN' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5 stroke-[2.5]"></i>
                         </div>
                         <div class="min-w-0">
-                          <div class="font-bold text-sm text-amberWarm-heading truncate">${escapeHtml(act.title)}</div>
-                          <div class="text-xs text-amberWarm-muted truncate">${escapeHtml(act.sub)}</div>
+                          <div class="font-display font-extrabold text-sm text-black truncate">${escapeHtml(act.title)}</div>
+                          <div class="text-xs font-medium text-nb-muted truncate">${escapeHtml(act.sub)}</div>
                         </div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
-                        <span class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amberWarm-card border border-amberWarm-border text-amberWarm-body">${escapeHtml(act.badge)}</span>
-                        <button onclick="${act.type === 'IN' ? `window.esurat.openDispositionModal('${act.id}')` : `window.esurat.openLetterPreview('${act.id}')`}" class="p-2 rounded-xl bg-amberWarm-card hover:bg-white text-amberWarm-heading border border-amberWarm-border">
-                          <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span class="nb-badge hidden sm:inline-block px-2.5 py-1 text-[11px] bg-nb-yellow text-black">${escapeHtml(act.badge)}</span>
+                        <button onclick="${act.type === 'IN' ? `window.esurat.openDispositionModal('${act.id}')` : `window.esurat.openLetterPreview('${act.id}')`}" class="nb-btn nb-btn-white p-2">
+                          <i data-lucide="eye" class="w-4 h-4 stroke-[2.5]"></i>
                         </button>
                       </div>
                     </div>
                   `)
-                  .join('') || `<div class="p-8 text-center text-amberWarm-muted text-sm amber-inset">Belum ada data aktivitas.</div>`}
+                  .join('') || `<div class="p-8 text-center text-nb-muted font-semibold text-sm nb-inset">Belum ada data aktivitas.</div>`}
               </div>
             </div>
           </div>
@@ -2732,56 +2952,56 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 class="font-display font-extrabold text-2xl text-amberWarm-heading">Surat Masuk & Disposisi</h1>
-              <p class="text-sm text-amberWarm-muted">Pencatatan surat masuk dan alur disposisi kepada pegawai.</p>
+              <h1 class="font-display font-extrabold text-2xl text-black">Surat Masuk & Disposisi</h1>
+              <p class="text-sm font-medium text-nb-muted">Pencatatan surat masuk dan alur disposisi kepada pegawai.</p>
             </div>
             ${canManage ? `
-              <button onclick="window.esurat.openIncomingModal()" class="amber-btn-primary px-5 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Surat Masuk
+              <button onclick="window.esurat.openIncomingModal()" class="nb-btn nb-btn-primary px-5 py-3 text-sm flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i> Catat Surat Masuk
               </button>
             ` : ''}
           </div>
 
-          <div class="amber-card p-4 flex flex-col sm:flex-row gap-3">
-            <input type="text" value="${escapeHtml(state.searchIncoming)}" oninput="window.esurat.setIncomingSearch(this.value)" placeholder="Cari no. agenda, pengirim, atau perihal..." class="amber-inset flex-1 px-4 py-2.5 text-sm outline-none" />
-            <select onchange="window.esurat.setUrgencyFilter(this.value)" class="amber-inset px-4 py-2.5 text-sm font-semibold outline-none">
+          <div class="nb-card p-4 flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(state.searchIncoming)}" oninput="window.esurat.setIncomingSearch(this.value)" placeholder="Cari no. agenda, pengirim, atau perihal..." class="nb-input flex-1 px-4 py-2.5 text-sm outline-none" />
+            <select onchange="window.esurat.setUrgencyFilter(this.value)" class="nb-input px-4 py-2.5 text-sm font-extrabold outline-none">
               <option value="ALL" ${urg === 'ALL' ? 'selected' : ''}>Semua Sifat Surat</option>
               ${['Biasa', 'Penting', 'Segera', 'Rahasia'].map((u) => `<option value="${u}" ${urg === u ? 'selected' : ''}>Sifat: ${u}</option>`).join('')}
             </select>
           </div>
 
           ${filtered.length === 0 ? `
-            <div class="amber-card p-12 text-center space-y-2">
-              <div class="w-14 h-14 rounded-2xl bg-amberWarm-inset text-amberWarm-muted flex items-center justify-center mx-auto"><i data-lucide="inbox" class="w-7 h-7"></i></div>
-              <h3 class="font-display font-bold text-lg text-amberWarm-heading">Belum ada data</h3>
-              <p class="text-sm text-amberWarm-muted">Data surat masuk belum tersedia atau tidak cocok dengan filter.</p>
+            <div class="nb-card p-12 text-center space-y-2">
+              <div class="w-14 h-14 rounded-2xl bg-nb-inset border-2 border-black text-black flex items-center justify-center mx-auto"><i data-lucide="inbox" class="w-7 h-7 stroke-[2.5]"></i></div>
+              <h3 class="font-display font-extrabold text-lg text-black">Belum ada data</h3>
+              <p class="text-sm font-medium text-nb-muted">Data surat masuk belum tersedia atau tidak cocok dengan filter.</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 gap-4">
               ${filtered.map((item) => {
                 const dispCount = (item.dispositions || []).length;
                 return `
-                  <div class="amber-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="nb-card nb-card-hover p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="space-y-1.5 flex-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-xl bg-amberWarm-honey text-white font-mono text-xs font-bold">${escapeHtml(item.agendaNumber)}</span>
-                        <span class="text-xs font-semibold text-amberWarm-muted">No. Asal: ${escapeHtml(item.originNumber)}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberWarm-peach/30 text-amberWarm-heading">${escapeHtml(item.urgency)}</span>
-                        ${dispCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberWarm-inset text-amberWarm-heading border border-amberWarm-border">${dispCount} Disposisi</span>` : ''}
+                        <span class="px-2.5 py-0.5 rounded-lg bg-nb-yellow border-2 border-black text-black font-mono text-xs font-extrabold">${escapeHtml(item.agendaNumber)}</span>
+                        <span class="text-xs font-bold text-nb-muted">No. Asal: ${escapeHtml(item.originNumber)}</span>
+                        <span class="nb-badge px-2.5 py-0.5 text-[11px] bg-nb-sky text-black">${escapeHtml(item.urgency)}</span>
+                        ${dispCount > 0 ? `<span class="nb-badge px-2.5 py-0.5 text-[11px] bg-nb-purple text-white">${dispCount} Disposisi</span>` : ''}
                       </div>
-                      <h3 class="font-display font-bold text-base sm:text-lg text-amberWarm-heading">${escapeHtml(item.subject)}</h3>
-                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-amberWarm-muted">
-                        <span><strong class="text-amberWarm-body">Pengirim:</strong> ${escapeHtml(item.sender)}</span>
-                        <span><strong class="text-amberWarm-body">Diterima:</strong> ${formatDateIndo(item.receivedDate)}</span>
+                      <h3 class="font-display font-extrabold text-base sm:text-lg text-black">${escapeHtml(item.subject)}</h3>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-nb-muted">
+                        <span><strong class="text-black font-extrabold">Pengirim:</strong> ${escapeHtml(item.sender)}</span>
+                        <span><strong class="text-black font-extrabold">Diterima:</strong> ${formatDateIndo(item.receivedDate)}</span>
                       </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <button onclick="window.esurat.openDispositionModal('${item.id}')" class="px-3.5 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="git-branch" class="w-3.5 h-3.5 text-amberWarm-honey"></i> Disposisi
+                      <button onclick="window.esurat.openDispositionModal('${item.id}')" class="nb-btn nb-btn-white px-3.5 py-2 text-xs flex items-center gap-1.5">
+                        <i data-lucide="git-branch" class="w-3.5 h-3.5 stroke-[2.5]"></i> Disposisi
                       </button>
                       ${canManage ? `
-                        <button onclick="window.esurat.openIncomingModal('${item.id}')" class="p-2 rounded-xl amber-inset text-amberWarm-heading"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                        <button onclick="window.esurat.confirmDeleteIncoming('${item.id}')" class="p-2 rounded-xl bg-amberWarm-coral/15 text-amberWarm-coral"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <button onclick="window.esurat.openIncomingModal('${item.id}')" class="nb-btn nb-btn-white p-2"><i data-lucide="pencil" class="w-4 h-4 stroke-[2.5]"></i></button>
+                        <button onclick="window.esurat.confirmDeleteIncoming('${item.id}')" class="nb-btn nb-btn-pink p-2"><i data-lucide="trash-2" class="w-4 h-4 stroke-[2.5]"></i></button>
                       ` : ''}
                     </div>
                   </div>
@@ -2812,66 +3032,66 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 class="font-display font-extrabold text-2xl text-amberWarm-heading">Surat Keluar & TTD Digital</h1>
-              <p class="text-sm text-amberWarm-muted">Generator nomor surat otomatis, persetujuan Kepsek, dan cetak A4 ber-QR Code.</p>
+              <h1 class="font-display font-extrabold text-2xl text-black">Surat Keluar & TTD Digital</h1>
+              <p class="text-sm font-medium text-nb-muted">Generator nomor surat otomatis, persetujuan Kepsek, dan cetak A4 ber-QR Code.</p>
             </div>
-            <button onclick="window.esurat.openOutgoingModal()" class="amber-btn-primary px-5 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
-              <i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat Surat Keluar
+            <button onclick="window.esurat.openOutgoingModal()" class="nb-btn nb-btn-mint px-5 py-3 text-sm flex items-center justify-center gap-2">
+              <i data-lucide="file-plus-2" class="w-4 h-4 stroke-[2.5]"></i> Buat Surat Keluar
             </button>
           </div>
 
-          <div class="amber-card p-4 flex flex-col sm:flex-row gap-3">
-            <input type="text" value="${escapeHtml(state.searchOutgoing)}" oninput="window.esurat.setOutgoingSearch(this.value)" placeholder="Cari nomor surat, tujuan, atau perihal..." class="amber-inset flex-1 px-4 py-2.5 text-sm outline-none" />
-            <select onchange="window.esurat.setOutStatusFilter(this.value)" class="amber-inset px-4 py-2.5 text-sm font-semibold outline-none">
+          <div class="nb-card p-4 flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(state.searchOutgoing)}" oninput="window.esurat.setOutgoingSearch(this.value)" placeholder="Cari nomor surat, tujuan, atau perihal..." class="nb-input flex-1 px-4 py-2.5 text-sm outline-none" />
+            <select onchange="window.esurat.setOutStatusFilter(this.value)" class="nb-input px-4 py-2.5 text-sm font-extrabold outline-none">
               <option value="ALL" ${st === 'ALL' ? 'selected' : ''}>Semua Status</option>
               ${['Draft', 'Menunggu Persetujuan', 'Disetujui', 'Ditolak'].map((s) => `<option value="${s}" ${st === s ? 'selected' : ''}>Status: ${s}</option>`).join('')}
             </select>
           </div>
 
           ${filtered.length === 0 ? `
-            <div class="amber-card p-12 text-center space-y-2">
-              <div class="w-14 h-14 rounded-2xl bg-amberWarm-inset text-amberWarm-muted flex items-center justify-center mx-auto"><i data-lucide="file-text" class="w-7 h-7"></i></div>
-              <h3 class="font-display font-bold text-lg text-amberWarm-heading">Belum ada data</h3>
-              <p class="text-sm text-amberWarm-muted">Buat surat keluar baru untuk mulai mengarsipkan dokumen resmi.</p>
+            <div class="nb-card p-12 text-center space-y-2">
+              <div class="w-14 h-14 rounded-2xl bg-nb-inset border-2 border-black text-black flex items-center justify-center mx-auto"><i data-lucide="file-text" class="w-7 h-7 stroke-[2.5]"></i></div>
+              <h3 class="font-display font-extrabold text-lg text-black">Belum ada data</h3>
+              <p class="text-sm font-medium text-nb-muted">Buat surat keluar baru untuk mulai mengarsipkan dokumen resmi.</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 gap-4">
               ${filtered.map((item) => {
                 const badgeStyle =
                   item.status === 'Disetujui'
-                    ? 'bg-amberWarm-sage/15 text-amberWarm-sage'
+                    ? 'bg-nb-mint text-black'
                     : item.status === 'Menunggu Persetujuan'
-                    ? 'bg-amberWarm-peach/30 text-amberWarm-heading'
+                    ? 'bg-nb-yellow text-black'
                     : item.status === 'Ditolak'
-                    ? 'bg-amberWarm-coral/15 text-amberWarm-coral'
-                    : 'bg-amberWarm-inset text-amberWarm-body';
+                    ? 'bg-nb-pink text-black'
+                    : 'bg-nb-inset text-black';
 
                 return `
-                  <div class="amber-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div class="nb-card nb-card-hover p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="space-y-1.5 flex-1">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-xl bg-amberWarm-heading text-white font-mono text-xs font-bold">${escapeHtml(item.letterNumber)}</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeStyle}">${escapeHtml(item.status)}</span>
-                        <span class="text-xs text-amberWarm-muted">${escapeHtml(item.templateType || 'Surat Dinas')}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-black text-white font-mono text-xs font-extrabold">${escapeHtml(item.letterNumber)}</span>
+                        <span class="nb-badge px-2.5 py-0.5 text-[11px] ${badgeStyle}">${escapeHtml(item.status)}</span>
+                        <span class="text-xs font-semibold text-nb-muted">${escapeHtml(item.templateType || 'Surat Dinas')}</span>
                       </div>
-                      <h3 class="font-display font-bold text-base sm:text-lg text-amberWarm-heading">${escapeHtml(item.subject)}</h3>
-                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-amberWarm-muted">
-                        <span><strong class="text-amberWarm-body">Kepada:</strong> ${escapeHtml(item.recipient)}</span>
-                        <span><strong class="text-amberWarm-body">Tanggal:</strong> ${formatDateIndo(item.letterDate)}</span>
-                        ${item.status === 'Disetujui' ? `<span class="font-mono font-bold text-amberWarm-sage">QR: ${escapeHtml(item.verificationCode)}</span>` : ''}
+                      <h3 class="font-display font-extrabold text-base sm:text-lg text-black">${escapeHtml(item.subject)}</h3>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-nb-muted">
+                        <span><strong class="text-black font-extrabold">Kepada:</strong> ${escapeHtml(item.recipient)}</span>
+                        <span><strong class="text-black font-extrabold">Tanggal:</strong> ${formatDateIndo(item.letterDate)}</span>
+                        ${item.status === 'Disetujui' ? `<span class="font-mono font-extrabold text-black bg-nb-mint/40 px-1.5 py-0.5 rounded border border-black">QR: ${escapeHtml(item.verificationCode)}</span>` : ''}
                       </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <button onclick="window.esurat.openLetterPreview('${item.id}')" class="px-3.5 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="eye" class="w-3.5 h-3.5 text-amberWarm-honey"></i> Pratinjau A4
+                      <button onclick="window.esurat.openLetterPreview('${item.id}')" class="nb-btn nb-btn-white px-3.5 py-2 text-xs flex items-center gap-1.5">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 stroke-[2.5]"></i> Pratinjau A4
                       </button>
                       ${canApprove && item.status === 'Menunggu Persetujuan' ? `
-                        <button onclick="window.esurat.approveLetter('${item.id}')" class="px-3 py-2 rounded-xl bg-amberWarm-sage text-white text-xs font-bold flex items-center gap-1">
-                          <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> TTD QR
+                        <button onclick="window.esurat.approveLetter('${item.id}')" class="nb-btn nb-btn-mint px-3 py-2 text-xs flex items-center gap-1">
+                          <i data-lucide="badge-check" class="w-3.5 h-3.5 stroke-[2.5]"></i> TTD QR
                         </button>
                       ` : ''}
-                      <button onclick="window.esurat.openOutgoingModal('${item.id}')" class="p-2 rounded-xl amber-inset text-amberWarm-heading"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                      <button onclick="window.esurat.confirmDeleteOutgoing('${item.id}')" class="p-2 rounded-xl bg-amberWarm-coral/15 text-amberWarm-coral"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      <button onclick="window.esurat.openOutgoingModal('${item.id}')" class="nb-btn nb-btn-white p-2"><i data-lucide="pencil" class="w-4 h-4 stroke-[2.5]"></i></button>
+                      <button onclick="window.esurat.confirmDeleteOutgoing('${item.id}')" class="nb-btn nb-btn-pink p-2"><i data-lucide="trash-2" class="w-4 h-4 stroke-[2.5]"></i></button>
                     </div>
                   </div>
                 `;
@@ -2905,45 +3125,45 @@
           <div class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 class="font-display font-extrabold text-2xl text-amberWarm-heading">Buku Agenda & Klasifikasi</h1>
-                <p class="text-sm text-amberWarm-muted">Rekapitulasi arsip periodik dan master kode klasifikasi surat.</p>
+                <h1 class="font-display font-extrabold text-2xl text-black">Buku Agenda & Klasifikasi</h1>
+                <p class="text-sm font-medium text-nb-muted">Rekapitulasi arsip periodik dan master kode klasifikasi surat.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="window.esurat.exportAgendaExcel()" class="px-4 py-3 rounded-2xl bg-amberWarm-sage hover:brightness-105 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="window.esurat.exportAgendaExcel()" class="nb-btn nb-btn-mint px-4 py-2.5 text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 stroke-[2.5]"></i> Export Excel
                 </button>
-                <button onclick="window.esurat.exportAgendaCSV()" class="amber-btn-soft px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
-                  <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                <button onclick="window.esurat.exportAgendaCSV()" class="nb-btn nb-btn-white px-4 py-2.5 text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i> Export CSV
                 </button>
-                <button onclick="window.esurat.printAgendaReport()" class="amber-btn-primary px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
-                  <i data-lucide="printer" class="w-4 h-4"></i> Cetak Buku Agenda
+                <button onclick="window.esurat.printAgendaReport()" class="nb-btn nb-btn-primary px-5 py-2.5 text-xs sm:text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="printer" class="w-4 h-4 stroke-[2.5]"></i> Cetak Buku Agenda
                 </button>
               </div>
             </div>
 
-            <div class="amber-card p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amberWarm-border pb-4">
-                <div class="inline-flex p-1 amber-inset">
-                  <button onclick="window.esurat.setAgendaTab('incoming')" class="px-4 py-2 rounded-xl text-xs font-bold ${isIncoming ? 'bg-amberWarm-card text-amberWarm-heading shadow-xs' : 'text-amberWarm-muted'}">
+            <div class="nb-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black pb-4">
+                <div class="inline-flex p-1 nb-inset gap-1">
+                  <button onclick="window.esurat.setAgendaTab('incoming')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${isIncoming ? 'bg-nb-yellow text-black border-2 border-black shadow-[2px_2px_0px_#000]' : 'text-nb-muted hover:text-black'}">
                     Agenda Masuk (${state.incomingLetters.length})
                   </button>
-                  <button onclick="window.esurat.setAgendaTab('outgoing')" class="px-4 py-2 rounded-xl text-xs font-bold ${!isIncoming ? 'bg-amberWarm-card text-amberWarm-heading shadow-xs' : 'text-amberWarm-muted'}">
+                  <button onclick="window.esurat.setAgendaTab('outgoing')" class="px-4 py-2 rounded-xl text-xs font-extrabold ${!isIncoming ? 'bg-nb-yellow text-black border-2 border-black shadow-[2px_2px_0px_#000]' : 'text-nb-muted hover:text-black'}">
                     Agenda Keluar (${state.outgoingLetters.length})
                   </button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                  <input type="date" value="${escapeHtml(state.agendaStartDate)}" onchange="window.esurat.setAgendaDate('start', this.value)" class="amber-inset px-3 py-2 text-xs outline-none" />
-                  <span class="text-xs text-amberWarm-muted">s/d</span>
-                  <input type="date" value="${escapeHtml(state.agendaEndDate)}" onchange="window.esurat.setAgendaDate('end', this.value)" class="amber-inset px-3 py-2 text-xs outline-none" />
-                  <input type="text" value="${escapeHtml(state.agendaSearch)}" oninput="window.esurat.setAgendaSearch(this.value)" placeholder="Filter..." class="amber-inset px-3 py-2 text-xs outline-none" />
+                  <input type="date" value="${escapeHtml(state.agendaStartDate)}" onchange="window.esurat.setAgendaDate('start', this.value)" class="nb-input px-3 py-2 text-xs font-semibold outline-none" />
+                  <span class="text-xs font-extrabold text-black">s/d</span>
+                  <input type="date" value="${escapeHtml(state.agendaEndDate)}" onchange="window.esurat.setAgendaDate('end', this.value)" class="nb-input px-3 py-2 text-xs font-semibold outline-none" />
+                  <input type="text" value="${escapeHtml(state.agendaSearch)}" oninput="window.esurat.setAgendaSearch(this.value)" placeholder="Filter..." class="nb-input px-3 py-2 text-xs outline-none" />
                 </div>
               </div>
 
               <div class="overflow-x-auto custom-scroll">
                 <table class="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr class="border-b border-amberWarm-border text-xs uppercase tracking-wider text-amberWarm-muted">
+                    <tr class="border-b-2 border-black bg-nb-inset text-xs font-extrabold uppercase tracking-wider text-black">
                       <th class="py-3 px-3">No</th>
                       <th class="py-3 px-3">${isIncoming ? 'No. Agenda' : 'Nomor Surat'}</th>
                       <th class="py-3 px-3">Tanggal</th>
@@ -2952,19 +3172,19 @@
                       <th class="py-3 px-3">${isIncoming ? 'Sifat' : 'Status'}</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-amberWarm-border">
+                  <tbody class="divide-y-2 divide-black/15">
                     ${items.length === 0
-                      ? `<tr><td colspan="6" class="py-8 text-center text-amberWarm-muted text-sm">Belum ada data pada filter ini.</td></tr>`
+                      ? `<tr><td colspan="6" class="py-8 text-center text-nb-muted font-semibold text-sm">Belum ada data pada filter ini.</td></tr>`
                       : items
                           .map(
                             (r, idx) => `
-                        <tr>
-                          <td class="py-3 px-3 text-amberWarm-muted">${idx + 1}</td>
-                          <td class="py-3 px-3 font-mono font-bold text-xs text-amberWarm-honey">${escapeHtml(isIncoming ? r.agendaNumber : r.letterNumber)}</td>
-                          <td class="py-3 px-3 text-xs text-amberWarm-body">${formatDateIndo(isIncoming ? r.receivedDate : r.letterDate)}</td>
-                          <td class="py-3 px-3 font-semibold text-amberWarm-heading">${escapeHtml(isIncoming ? r.sender : r.recipient)}</td>
-                          <td class="py-3 px-3 text-amberWarm-body">${escapeHtml(r.subject)}</td>
-                          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberWarm-inset text-amberWarm-heading">${escapeHtml(isIncoming ? r.urgency : r.status)}</span></td>
+                        <tr class="hover:bg-nb-inset/60">
+                          <td class="py-3 px-3 font-bold text-black">${idx + 1}</td>
+                          <td class="py-3 px-3 font-mono font-extrabold text-xs text-black">${escapeHtml(isIncoming ? r.agendaNumber : r.letterNumber)}</td>
+                          <td class="py-3 px-3 text-xs font-semibold text-black">${formatDateIndo(isIncoming ? r.receivedDate : r.letterDate)}</td>
+                          <td class="py-3 px-3 font-extrabold text-black">${escapeHtml(isIncoming ? r.sender : r.recipient)}</td>
+                          <td class="py-3 px-3 font-medium text-black">${escapeHtml(r.subject)}</td>
+                          <td class="py-3 px-3"><span class="nb-badge px-2.5 py-0.5 text-xs bg-nb-yellow text-black">${escapeHtml(isIncoming ? r.urgency : r.status)}</span></td>
                         </tr>
                       `
                           )
@@ -2975,26 +3195,26 @@
             </div>
           </div>
 
-          <div class="amber-card p-6 space-y-5">
+          <div class="nb-card p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="font-display font-bold text-lg text-amberWarm-heading">Master Kode Klasifikasi Persuratan</h2>
-                <p class="text-xs text-amberWarm-muted">Prefiks kode untuk penomoran surat keluar otomatis.</p>
+                <h2 class="font-display font-extrabold text-lg text-black">Master Kode Klasifikasi Persuratan</h2>
+                <p class="text-xs font-medium text-nb-muted">Prefiks kode untuk penomoran surat keluar otomatis.</p>
               </div>
               ${canEditClass ? `
                 <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="window.esurat.downloadClassTemplateExcel()" class="amber-btn-soft px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Template Excel
+                  <button type="button" onclick="window.esurat.downloadClassTemplateExcel()" class="nb-btn nb-btn-primary px-3.5 py-2 text-xs flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 stroke-[2.5]"></i> Template Excel
                   </button>
-                  <button type="button" onclick="document.getElementById('input-import-class-excel').click()" class="px-3.5 py-2 rounded-xl bg-amberWarm-sage hover:brightness-105 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="upload" class="w-4 h-4"></i> Import Excel
+                  <button type="button" onclick="document.getElementById('input-import-class-excel').click()" class="nb-btn nb-btn-mint px-3.5 py-2 text-xs flex items-center gap-1.5">
+                    <i data-lucide="upload" class="w-4 h-4 stroke-[2.5]"></i> Import Excel
                   </button>
                   <input type="file" id="input-import-class-excel" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" onchange="window.esurat.handleImportClassExcel(this)" />
-                  <button type="button" onclick="window.esurat.downloadClassTemplate()" class="px-3 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
-                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i> CSV
+                  <button type="button" onclick="window.esurat.downloadClassTemplate()" class="nb-btn nb-btn-white px-3 py-2 text-xs flex items-center gap-1.5">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5 stroke-[2.5]"></i> CSV
                   </button>
-                  <button type="button" onclick="document.getElementById('input-import-class-csv').click()" class="px-3 py-2 rounded-xl bg-amberWarm-inset hover:bg-amberWarm-peach/25 text-amberWarm-heading border border-amberWarm-border text-xs font-bold flex items-center gap-1.5">
-                    <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Import CSV
+                  <button type="button" onclick="document.getElementById('input-import-class-csv').click()" class="nb-btn nb-btn-white px-3 py-2 text-xs flex items-center gap-1.5">
+                    <i data-lucide="file-up" class="w-3.5 h-3.5 stroke-[2.5]"></i> Import CSV
                   </button>
                   <input type="file" id="input-import-class-csv" accept=".csv,text/csv" class="hidden" onchange="window.esurat.handleImportClassCSV(this)" />
                 </div>
@@ -3002,31 +3222,31 @@
             </div>
 
             ${canEditClass ? `
-              <form id="form-add-classification" class="grid grid-cols-1 sm:grid-cols-12 gap-3 amber-inset p-4">
-                <input type="text" name="code" required placeholder="Kode (mis: 421.3)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm font-mono outline-none" />
-                <input type="text" name="name" required placeholder="Nama Klasifikasi" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm outline-none" />
-                <input type="text" name="description" placeholder="Keterangan" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-amberWarm-card border border-amberWarm-border text-sm outline-none" />
-                <button type="submit" id="btn-submit-class" class="amber-btn-primary sm:col-span-2 py-2.5 px-4 rounded-xl text-xs font-bold">+ Tambah</button>
+              <form id="form-add-classification" class="grid grid-cols-1 sm:grid-cols-12 gap-3 nb-inset p-4">
+                <input type="text" name="code" required placeholder="Kode (mis: 421.3)" class="nb-input sm:col-span-3 px-3.5 py-2.5 text-sm font-mono font-bold outline-none" />
+                <input type="text" name="name" required placeholder="Nama Klasifikasi" class="nb-input sm:col-span-4 px-3.5 py-2.5 text-sm outline-none" />
+                <input type="text" name="description" placeholder="Keterangan" class="nb-input sm:col-span-3 px-3.5 py-2.5 text-sm outline-none" />
+                <button type="submit" id="btn-submit-class" class="nb-btn nb-btn-primary sm:col-span-2 py-2.5 px-4 text-xs">+ Tambah</button>
               </form>
             ` : ''}
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               ${state.classifications
                 .map(
                   (c) => `
-                <div class="amber-inset p-4 flex items-start justify-between gap-3 bg-amberWarm-card">
+                <div class="p-4 rounded-2xl border-2 border-black bg-white shadow-[3px_3px_0px_#000] flex items-start justify-between gap-3">
                   <div>
-                    <span class="px-2.5 py-0.5 rounded-lg bg-amberWarm-peach/30 text-amberWarm-heading font-mono text-xs font-bold">${escapeHtml(c.code)}</span>
-                    <h4 class="font-bold text-sm text-amberWarm-heading mt-1.5">${escapeHtml(c.name)}</h4>
-                    <p class="text-xs text-amberWarm-muted mt-0.5">${escapeHtml(c.description || '-')}</p>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-nb-yellow border-2 border-black text-black font-mono text-xs font-extrabold">${escapeHtml(c.code)}</span>
+                    <h4 class="font-display font-extrabold text-sm text-black mt-2">${escapeHtml(c.name)}</h4>
+                    <p class="text-xs font-medium text-nb-muted mt-0.5">${escapeHtml(c.description || '-')}</p>
                   </div>
                   ${canEditClass ? `
-                    <button onclick="window.esurat.deleteClassification('${c.id}')" class="p-1.5 rounded-lg text-amberWarm-coral hover:bg-amberWarm-coral/15"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button onclick="window.esurat.deleteClassification('${c.id}')" class="nb-btn nb-btn-pink p-1.5"><i data-lucide="trash-2" class="w-4 h-4 stroke-[2.5]"></i></button>
                   ` : ''}
                 </div>
               `
                 )
-                .join('') || `<div class="col-span-full text-center text-sm text-amberWarm-muted py-4">Belum ada data klasifikasi.</div>`}
+                .join('') || `<div class="col-span-full text-center text-sm font-semibold text-nb-muted py-4">Belum ada data klasifikasi.</div>`}
             </div>
           </div>
         </div>
@@ -3035,108 +3255,237 @@
 
     function renderSettingsAndUsersPage() {
       if (state.currentUser?.role !== 'admin') {
-        return `<div class="amber-card p-8 text-center text-amberWarm-coral font-bold">Akses khusus Administrator Tata Usaha.</div>`;
+        return `<div class="nb-card bg-nb-pink p-8 text-center text-black font-display font-extrabold">Akses khusus Administrator Tata Usaha.</div>`;
       }
 
       const p = state.schoolProfile || EMPTY_SCHOOL_PROFILE;
+      const activePrimary = (p.themePrimary || '#FFD100').toUpperCase();
+      const activeSecondary = (p.themeSecondary || '#8B5CF6').toUpperCase();
+      const activeBg = (p.themeBg || '#FAF8F5').toUpperCase();
 
       return `
         <div class="space-y-8">
           <div>
-            <h1 class="font-display font-extrabold text-2xl text-amberWarm-heading">Pengaturan Sekolah & Pengguna</h1>
-            <p class="text-sm text-amberWarm-muted">Identitas kop surat resmi, format nomor otomatis, dan manajemen akun pegawai.</p>
+            <h1 class="font-display font-extrabold text-2xl text-black">Pengaturan Sekolah, Warna & Pengguna</h1>
+            <p class="text-sm font-medium text-nb-muted">Identitas kop surat resmi, kustomisasi palet warna antarmuka, dan manajemen akun pegawai.</p>
           </div>
 
-          <form id="form-school-settings" class="amber-card p-6 space-y-5">
-            <h2 class="font-display font-bold text-lg text-amberWarm-heading border-b border-amberWarm-border pb-3 flex items-center gap-2">
-              <i data-lucide="building" class="w-5 h-5 text-amberWarm-honey"></i> Profil Sekolah & Kop Surat
+          <!-- PENGATURAN TEMA WARNA NEO-BRUTALISM -->
+          <div class="nb-card p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black pb-3">
+              <div>
+                <h2 class="font-display font-extrabold text-lg text-black flex items-center gap-2">
+                  <i data-lucide="palette" class="w-5 h-5 stroke-[2.5]"></i> Tema & Palet Warna Antarmuka
+                </h2>
+                <p class="text-xs text-nb-muted font-medium">Pilih preset warna Neo-Brutalism atau atur kombinasi warna aksen & latar secara langsung.</p>
+              </div>
+              <button type="button" onclick="window.esurat.resetThemeColors()" class="nb-btn nb-btn-white px-3.5 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 stroke-[2.5]"></i> Reset Default
+              </button>
+            </div>
+
+            <!-- Preset Warna Cepat -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-extrabold text-black uppercase tracking-wider">Pilihan Palet Preset</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                ${THEME_PRESETS.map((preset) => {
+                  const isSelected =
+                    activePrimary === preset.primary.toUpperCase() &&
+                    activeSecondary === preset.secondary.toUpperCase() &&
+                    activeBg === preset.bg.toUpperCase();
+                  return `
+                    <button
+                      type="button"
+                      onclick="window.esurat.applyPresetTheme('${preset.id}')"
+                      class="p-3 rounded-2xl border-2 border-black text-left transition ${
+                        isSelected
+                          ? 'bg-nb-yellow shadow-[4px_4px_0px_#000] -translate-x-0.5 -translate-y-0.5'
+                          : 'bg-white shadow-[2px_2px_0px_#000] hover:bg-nb-inset'
+                      }"
+                    >
+                      <div class="flex items-center gap-1.5 mb-2">
+                        <span class="w-5 h-5 rounded-lg border-2 border-black" style="background-color: ${preset.primary}"></span>
+                        <span class="w-5 h-5 rounded-lg border-2 border-black" style="background-color: ${preset.secondary}"></span>
+                        <span class="w-5 h-5 rounded-lg border-2 border-black" style="background-color: ${preset.bg}"></span>
+                      </div>
+                      <div class="font-display font-extrabold text-xs text-black truncate">${escapeHtml(preset.name)}</div>
+                      ${isSelected ? `<span class="inline-block mt-1 text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-black text-white rounded">Aktif</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Pemilih Warna Kustom -->
+            <form id="form-theme-colors" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t-2 border-black">
+              <div class="nb-inset p-3.5 space-y-2">
+                <label class="block text-xs font-extrabold text-black uppercase">Warna Aksen Utama (Tombol & Menu Aktif)</label>
+                <div class="flex items-center gap-2.5">
+                  <input
+                    type="color"
+                    id="picker-theme-primary"
+                    name="themePrimary"
+                    value="${escapeHtml(activePrimary)}"
+                    oninput="window.esurat.previewThemeLive()"
+                    class="w-12 h-11 rounded-xl border-2 border-black cursor-pointer bg-white p-0.5 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    id="hex-theme-primary"
+                    value="${escapeHtml(activePrimary)}"
+                    maxlength="7"
+                    oninput="window.esurat.syncHexToPicker('primary', this.value)"
+                    class="nb-input w-full px-3 py-2 text-xs font-mono font-extrabold uppercase outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="nb-inset p-3.5 space-y-2">
+                <label class="block text-xs font-extrabold text-black uppercase">Warna Aksen Sekunder (Badge & Header Modal)</label>
+                <div class="flex items-center gap-2.5">
+                  <input
+                    type="color"
+                    id="picker-theme-secondary"
+                    name="themeSecondary"
+                    value="${escapeHtml(activeSecondary)}"
+                    oninput="window.esurat.previewThemeLive()"
+                    class="w-12 h-11 rounded-xl border-2 border-black cursor-pointer bg-white p-0.5 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    id="hex-theme-secondary"
+                    value="${escapeHtml(activeSecondary)}"
+                    maxlength="7"
+                    oninput="window.esurat.syncHexToPicker('secondary', this.value)"
+                    class="nb-input w-full px-3 py-2 text-xs font-mono font-extrabold uppercase outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="nb-inset p-3.5 space-y-2">
+                <label class="block text-xs font-extrabold text-black uppercase">Warna Latar Halaman (Canvas)</label>
+                <div class="flex items-center gap-2.5">
+                  <input
+                    type="color"
+                    id="picker-theme-bg"
+                    name="themeBg"
+                    value="${escapeHtml(activeBg)}"
+                    oninput="window.esurat.previewThemeLive()"
+                    class="w-12 h-11 rounded-xl border-2 border-black cursor-pointer bg-white p-0.5 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    id="hex-theme-bg"
+                    value="${escapeHtml(activeBg)}"
+                    maxlength="7"
+                    oninput="window.esurat.syncHexToPicker('bg', this.value)"
+                    class="nb-input w-full px-3 py-2 text-xs font-mono font-extrabold uppercase outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-2 text-xs font-bold text-nb-muted">
+                  <span class="inline-block w-3.5 h-3.5 rounded-full bg-nb-yellow border-2 border-black"></span>
+                  <span>Pratinjau warna langsung diterapkan. Klik simpan agar tersimpan permanen di Firestore.</span>
+                </div>
+                <button type="submit" id="btn-submit-theme" class="nb-btn nb-btn-primary px-5 py-2.5 text-xs sm:text-sm flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 stroke-[2.5]"></i> Simpan Tema Warna
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <form id="form-school-settings" class="nb-card p-6 space-y-5">
+            <h2 class="font-display font-extrabold text-lg text-black border-b-2 border-black pb-3 flex items-center gap-2">
+              <i data-lucide="building" class="w-5 h-5 stroke-[2.5]"></i> Profil Sekolah & Kop Surat
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Instansi Induk / Pemda</label>
-                <textarea name="parentAgency" rows="2" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">${escapeHtml(p.parentAgency)}</textarea>
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Instansi Induk / Pemda</label>
+                <textarea name="parentAgency" rows="2" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none">${escapeHtml(p.parentAgency)}</textarea>
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Nama Resmi Sekolah</label>
-                <input type="text" name="schoolName" required value="${escapeHtml(p.schoolName)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-bold outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Nama Resmi Sekolah</label>
+                <input type="text" name="schoolName" required value="${escapeHtml(p.schoolName)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-extrabold outline-none" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">NPSN</label>
-                <input type="text" name="npsn" value="${escapeHtml(p.npsn)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">NPSN</label>
+                <input type="text" name="npsn" value="${escapeHtml(p.npsn)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Telepon</label>
-                <input type="text" name="phone" value="${escapeHtml(p.phone)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Telepon</label>
+                <input type="text" name="phone" value="${escapeHtml(p.phone)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Email</label>
-                <input type="email" name="email" value="${escapeHtml(p.email)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Email</label>
+                <input type="email" name="email" value="${escapeHtml(p.email)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Alamat Lengkap</label>
-                <input type="text" name="address" value="${escapeHtml(p.address)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Alamat Lengkap</label>
+                <input type="text" name="address" value="${escapeHtml(p.address)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">URL Logo Sekolah</label>
-                <input type="url" name="logoUrl" value="${escapeHtml(p.logoUrl)}" placeholder="https://..." class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-amberWarm-border">
-              <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Nama Kepala Sekolah</label>
-                <input type="text" name="principalName" required value="${escapeHtml(p.principalName)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-semibold outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">NIP Kepala Sekolah</label>
-                <input type="text" name="principalNip" value="${escapeHtml(p.principalNip)}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">URL Logo Sekolah</label>
+                <input type="url" name="logoUrl" value="${escapeHtml(p.logoUrl)}" placeholder="https://..." class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-amberWarm-border">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t-2 border-black">
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Kode Sekolah</label>
-                <input type="text" name="schoolCode" required value="${escapeHtml(p.schoolCode)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono uppercase outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Nama Kepala Sekolah</label>
+                <input type="text" name="principalName" required value="${escapeHtml(p.principalName)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-bold outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Format Nomor Surat</label>
-                <input type="text" name="letterFormat" required value="${escapeHtml(p.letterFormat)}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">NIP Kepala Sekolah</label>
+                <input type="text" name="principalNip" value="${escapeHtml(p.principalNip)}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t-2 border-black">
+              <div>
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Kode Sekolah</label>
+                <input type="text" name="schoolCode" required value="${escapeHtml(p.schoolCode)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-bold uppercase outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1.5">Nomor Urut Terakhir</label>
-                <input type="number" name="lastOutNumber" min="0" value="${parseInt(p.lastOutNumber, 10) || 0}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono outline-none" />
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Format Nomor Surat</label>
+                <input type="text" name="letterFormat" required value="${escapeHtml(p.letterFormat)}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-black uppercase mb-1.5">Nomor Urut Terakhir</label>
+                <input type="number" name="lastOutNumber" min="0" value="${parseInt(p.lastOutNumber, 10) || 0}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-bold outline-none" />
               </div>
             </div>
 
             <div class="flex justify-end">
-              <button type="submit" id="btn-submit-settings" class="amber-btn-primary px-6 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+              <button type="submit" id="btn-submit-settings" class="nb-btn nb-btn-primary px-6 py-3 text-sm flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4 stroke-[2.5]"></i> Simpan Pengaturan
               </button>
             </div>
           </form>
 
-          <div class="amber-card p-6 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amberWarm-border pb-3">
+          <div class="nb-card p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black pb-3">
               <div>
-                <h2 class="font-display font-bold text-lg text-amberWarm-heading">Manajemen Pengguna (Kepsek, Guru & Staf)</h2>
-                <p class="text-xs text-amberWarm-muted">Kelola akun login koleksi users Firestore untuk disposisi dan persetujuan surat.</p>
+                <h2 class="font-display font-extrabold text-lg text-black">Manajemen Pengguna (Kepsek, Guru & Staf)</h2>
+                <p class="text-xs font-medium text-nb-muted">Kelola akun login koleksi users Firestore untuk disposisi dan persetujuan surat.</p>
               </div>
-              <button onclick="window.esurat.openUserFormModal()" class="amber-btn-soft px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Pengguna
+              <button onclick="window.esurat.openUserFormModal()" class="nb-btn nb-btn-mint px-4 py-2.5 text-xs flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i> Tambah Pengguna
               </button>
             </div>
 
             <div class="overflow-x-auto custom-scroll">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr class="border-b border-amberWarm-border text-xs uppercase tracking-wider text-amberWarm-muted">
+                  <tr class="border-b-2 border-black bg-nb-inset text-xs font-extrabold uppercase tracking-wider text-black">
                     <th class="py-3 px-3">Nama Lengkap</th>
                     <th class="py-3 px-3">NIP / Username</th>
                     <th class="py-3 px-3">Jabatan</th>
@@ -3145,21 +3494,21 @@
                     <th class="py-3 px-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-amberWarm-border">
+                <tbody class="divide-y-2 divide-black/15">
                   ${state.users.length === 0
-                    ? `<tr><td colspan="6" class="py-8 text-center text-amberWarm-muted">Belum ada data pengguna.</td></tr>`
+                    ? `<tr><td colspan="6" class="py-8 text-center text-nb-muted font-semibold">Belum ada data pengguna.</td></tr>`
                     : state.users
                         .map(
                           (u) => `
-                      <tr>
-                        <td class="py-3 px-3 font-bold text-amberWarm-heading">${escapeHtml(u.fullName)}</td>
-                        <td class="py-3 px-3 font-mono text-xs text-amberWarm-body">${escapeHtml(u.username)}</td>
-                        <td class="py-3 px-3 text-xs text-amberWarm-muted">${escapeHtml(u.position)}</td>
-                        <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amberWarm-peach/30 text-amberWarm-heading">${escapeHtml(u.role)}</span></td>
-                        <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${u.isActive !== false ? 'bg-amberWarm-sage/15 text-amberWarm-sage' : 'bg-amberWarm-coral/15 text-amberWarm-coral'}">${u.isActive !== false ? 'Aktif' : 'Nonaktif'}</span></td>
-                        <td class="py-3 px-3 text-right space-x-1">
-                          <button onclick="window.esurat.openUserFormModal('${u.id}')" class="p-1.5 rounded-lg amber-inset text-amberWarm-heading"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                          <button onclick="window.esurat.deleteUser('${u.id}')" class="p-1.5 rounded-lg bg-amberWarm-coral/15 text-amberWarm-coral"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      <tr class="hover:bg-nb-inset/60">
+                        <td class="py-3 px-3 font-extrabold text-black">${escapeHtml(u.fullName)}</td>
+                        <td class="py-3 px-3 font-mono text-xs font-bold text-black">${escapeHtml(u.username)}</td>
+                        <td class="py-3 px-3 text-xs font-medium text-nb-muted">${escapeHtml(u.position)}</td>
+                        <td class="py-3 px-3"><span class="nb-badge px-2.5 py-0.5 text-xs uppercase bg-nb-yellow text-black">${escapeHtml(u.role)}</span></td>
+                        <td class="py-3 px-3"><span class="nb-badge px-2.5 py-0.5 text-xs ${u.isActive !== false ? 'bg-nb-mint text-black' : 'bg-nb-pink text-black'}">${u.isActive !== false ? 'Aktif' : 'Nonaktif'}</span></td>
+                        <td class="py-3 px-3 text-right space-x-1.5">
+                          <button onclick="window.esurat.openUserFormModal('${u.id}')" class="nb-btn nb-btn-white p-1.5"><i data-lucide="pencil" class="w-4 h-4 stroke-[2.5]"></i></button>
+                          <button onclick="window.esurat.deleteUser('${u.id}')" class="nb-btn nb-btn-pink p-1.5"><i data-lucide="trash-2" class="w-4 h-4 stroke-[2.5]"></i></button>
                         </td>
                       </tr>
                     `
@@ -3176,47 +3525,47 @@
     function openUserFormModal(existingId = null) {
       const u = existingId ? state.users.find((x) => x.id === existingId) : null;
       openModal(`
-        <div class="px-6 py-4 bg-amberWarm-honey text-white flex items-center justify-between">
-          <h3 class="font-display font-bold text-lg">${u ? 'Edit Akun Pengguna' : 'Tambah Akun Pengguna'}</h3>
-          <button onclick="window.esurat.closeModal()" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="px-6 py-4 bg-nb-yellow text-black border-b-2 border-black flex items-center justify-between">
+          <h3 class="font-display font-extrabold text-lg">${u ? 'Edit Akun Pengguna' : 'Tambah Akun Pengguna'}</h3>
+          <button onclick="window.esurat.closeModal()" class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center"><i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i></button>
         </div>
-        <form id="form-user-crud" class="p-6 space-y-4">
+        <form id="form-user-crud" class="p-6 space-y-4 bg-nb-bg">
           <input type="hidden" name="id" value="${u ? escapeHtml(u.id) : ''}" />
           <div>
-            <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1">Nama Lengkap</label>
-            <input type="text" name="fullName" required value="${escapeHtml(u?.fullName || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+            <label class="block text-xs font-extrabold text-black uppercase mb-1">Nama Lengkap</label>
+            <input type="text" name="fullName" required value="${escapeHtml(u?.fullName || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1">NIP / Username</label>
-              <input type="text" name="username" required value="${escapeHtml(u?.username || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase mb-1">NIP / Username</label>
+              <input type="text" name="username" required value="${escapeHtml(u?.username || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-bold outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1">Password</label>
-              <input type="text" name="password" required value="${escapeHtml(u?.password || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm font-mono outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase mb-1">Password</label>
+              <input type="text" name="password" required value="${escapeHtml(u?.password || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-bold outline-none" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1">Role</label>
-              <select name="role" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none">
+              <label class="block text-xs font-extrabold text-black uppercase mb-1">Role</label>
+              <select name="role" class="nb-input w-full px-3.5 py-2.5 text-sm font-bold outline-none">
                 <option value="kepsek" ${u?.role === 'kepsek' ? 'selected' : ''}>Kepala Sekolah</option>
                 <option value="guru" ${u?.role === 'guru' ? 'selected' : ''}>Guru / Waka</option>
                 <option value="staf" ${u?.role === 'staf' ? 'selected' : ''}>Staf TU</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-amberWarm-body uppercase mb-1">Jabatan</label>
-              <input type="text" name="position" required value="${escapeHtml(u?.position || '')}" class="amber-inset w-full px-3.5 py-2.5 text-sm outline-none" />
+              <label class="block text-xs font-extrabold text-black uppercase mb-1">Jabatan</label>
+              <input type="text" name="position" required value="${escapeHtml(u?.position || '')}" class="nb-input w-full px-3.5 py-2.5 text-sm outline-none" />
             </div>
           </div>
-          <label class="flex items-center gap-2 text-sm text-amberWarm-body cursor-pointer pt-1">
-            <input type="checkbox" name="isActive" ${(!u || u.isActive !== false) ? 'checked' : ''} class="w-4 h-4 rounded accent-amber-600" />
+          <label class="flex items-center gap-2.5 text-sm font-bold text-black cursor-pointer pt-1">
+            <input type="checkbox" name="isActive" ${(!u || u.isActive !== false) ? 'checked' : ''} class="w-4 h-4 rounded accent-black" />
             <span>Akun Aktif</span>
           </label>
-          <div class="pt-3 flex justify-end gap-2 border-t border-amberWarm-border">
-            <button type="button" onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-            <button type="submit" id="btn-submit-user" class="amber-btn-primary px-5 py-2 rounded-xl text-sm font-bold">Simpan</button>
+          <div class="pt-3 flex justify-end gap-2.5 border-t-2 border-black">
+            <button type="button" onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2 text-sm">Batal</button>
+            <button type="submit" id="btn-submit-user" class="nb-btn nb-btn-primary px-5 py-2 text-sm">Simpan</button>
           </div>
         </form>
       `, 'max-w-lg');
@@ -3283,30 +3632,32 @@
         <div class="min-h-screen flex flex-col lg:flex-row">
           <!-- FIXED SIDEBAR DESKTOP -->
           <aside class="desktop-sidebar hidden lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 ${IS_PREVIEW ? 'lg:top-9' : 'lg:top-0'} p-4 z-30">
-            <div class="amber-card h-full flex flex-col justify-between p-4">
+            <div class="nb-card h-full flex flex-col justify-between p-4 bg-white">
               <div class="space-y-5">
-                <div class="flex items-center gap-3 px-2 pt-1">
-                  <div class="w-11 h-11 rounded-2xl bg-amberWarm-peach/30 text-amberWarm-honey flex items-center justify-center shrink-0">
-                    <i data-lucide="mail-check" class="w-6 h-6"></i>
+                <div class="flex items-center gap-3 px-1 pt-1">
+                  <div class="w-11 h-11 rounded-2xl bg-nb-yellow border-2 border-black shadow-[3px_3px_0px_#000] text-black flex items-center justify-center shrink-0">
+                    <i data-lucide="mail-check" class="w-6 h-6 stroke-[2.5]"></i>
                   </div>
                   <div class="min-w-0">
-                    <div class="font-display font-extrabold text-base text-amberWarm-heading truncate">E-Surat Sekolah</div>
-                    <div class="text-[11px] font-medium text-amberWarm-muted truncate">${escapeHtml(p.schoolName)}</div>
+                    <div class="font-display font-extrabold text-base text-black truncate">E-Surat Sekolah</div>
+                    <div class="text-[11px] font-bold text-nb-muted truncate">${escapeHtml(p.schoolName)}</div>
                   </div>
                 </div>
 
-                <nav class="space-y-1.5 overflow-y-auto custom-scroll">
+                <nav class="space-y-2 overflow-y-auto custom-scroll pr-1">
                   ${navItems
                     .map((item) => {
                       const active = state.activeTab === item.id;
                       return `
                       <button
                         onclick="window.esurat.setTab('${item.id}')"
-                        class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition ${
-                          active ? 'amber-btn-primary' : 'text-amberWarm-body hover:bg-amberWarm-inset hover:text-amberWarm-heading'
+                        class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-extrabold transition ${
+                          active
+                            ? 'bg-nb-yellow text-black border-2 border-black shadow-[3px_3px_0px_#000]'
+                            : 'text-black border-2 border-transparent hover:bg-nb-inset hover:border-black'
                         }"
                       >
-                        <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? 'text-white' : 'text-amberWarm-muted'}"></i>
+                        <i data-lucide="${item.icon}" class="w-4 h-4 stroke-[2.5]"></i>
                         <span>${item.label}</span>
                       </button>
                     `;
@@ -3315,36 +3666,36 @@
                 </nav>
               </div>
 
-              <div class="amber-inset p-3.5 space-y-3 mt-4">
+              <div class="nb-inset p-3.5 space-y-3 mt-4">
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-amberWarm-peach/35 text-amberWarm-heading font-display font-extrabold flex items-center justify-center shrink-0">
+                  <div class="w-10 h-10 rounded-xl bg-nb-purple text-white border-2 border-black shadow-[2px_2px_0px_#000] font-display font-extrabold flex items-center justify-center shrink-0">
                     ${escapeHtml((state.currentUser?.fullName || 'U').charAt(0).toUpperCase())}
                   </div>
                   <div class="min-w-0">
-                    <div class="font-bold text-xs text-amberWarm-heading truncate">${escapeHtml(state.currentUser?.fullName)}</div>
-                    <div class="text-[11px] text-amberWarm-muted truncate">${escapeHtml(state.currentUser?.position)}</div>
+                    <div class="font-display font-extrabold text-xs text-black truncate">${escapeHtml(state.currentUser?.fullName)}</div>
+                    <div class="text-[11px] font-semibold text-nb-muted truncate">${escapeHtml(state.currentUser?.position)}</div>
                   </div>
                 </div>
-                <button onclick="window.esurat.logout()" class="w-full py-2 px-3 rounded-xl bg-amberWarm-card hover:bg-amberWarm-coral/15 text-amberWarm-coral border border-amberWarm-border text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+                <button onclick="window.esurat.logout()" class="nb-btn nb-btn-pink w-full py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5 stroke-[2.5]"></i> Keluar
                 </button>
               </div>
             </div>
           </aside>
 
           <!-- MOBILE TOP HEADER -->
-          <header class="mobile-top-header sticky top-0 z-30 amber-glass border-b border-amberWarm-border px-4 py-3 items-center justify-between">
+          <header class="mobile-top-header sticky top-0 z-30 bg-white border-b-2 border-black px-4 py-3 items-center justify-between">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-amberWarm-peach/30 text-amberWarm-honey flex items-center justify-center shrink-0">
-                <i data-lucide="mail-check" class="w-5 h-5"></i>
+              <div class="w-9 h-9 rounded-xl bg-nb-yellow border-2 border-black shadow-[2px_2px_0px_#000] text-black flex items-center justify-center shrink-0">
+                <i data-lucide="mail-check" class="w-5 h-5 stroke-[2.5]"></i>
               </div>
               <div class="min-w-0">
-                <div class="font-display font-bold text-sm text-amberWarm-heading truncate">E-Surat Sekolah</div>
-                <div class="text-[10px] text-amberWarm-muted truncate">${escapeHtml(state.currentUser?.fullName)}</div>
+                <div class="font-display font-extrabold text-sm text-black truncate">E-Surat Sekolah</div>
+                <div class="text-[10px] font-bold text-nb-muted truncate">${escapeHtml(state.currentUser?.fullName)}</div>
               </div>
             </div>
-            <button onclick="window.esurat.logout()" class="p-2 rounded-xl bg-amberWarm-coral/15 text-amberWarm-coral" title="Keluar">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
+            <button onclick="window.esurat.logout()" class="nb-btn nb-btn-pink p-2" title="Keluar">
+              <i data-lucide="log-out" class="w-4 h-4 stroke-[2.5]"></i>
             </button>
           </header>
 
@@ -3356,19 +3707,19 @@
           </main>
 
           <!-- FLOATING BOTTOM NAVIGATION BAR (MOBILE) -->
-          <nav class="mobile-bottom-nav fixed bottom-3 inset-x-3 z-40 amber-glass border border-amberWarm-border shadow-2xl rounded-[24px] px-2 py-1.5 items-center justify-around">
+          <nav class="mobile-bottom-nav fixed bottom-3 inset-x-3 z-40 bg-white border-2 border-black shadow-[5px_5px_0px_#000000] rounded-2xl px-2 py-1.5 items-center justify-around">
             ${navItems
               .map((item) => {
                 const active = state.activeTab === item.id;
                 return `
                 <button
                   onclick="window.esurat.setTab('${item.id}')"
-                  class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl transition ${
-                    active ? 'amber-btn-primary' : 'text-amberWarm-muted hover:text-amberWarm-heading'
+                  class="flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition ${
+                    active ? 'bg-nb-yellow text-black border-2 border-black shadow-[2px_2px_0px_#000]' : 'text-black hover:bg-nb-inset'
                   }"
                 >
-                  <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? 'text-white' : ''}"></i>
-                  <span class="text-[10px] font-bold mt-0.5">${item.label.split(' ')[0]}</span>
+                  <i data-lucide="${item.icon}" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span class="text-[10px] font-extrabold mt-0.5">${item.label.split(' ')[0]}</span>
                 </button>
               `;
               })
@@ -3384,11 +3735,11 @@
 
       if (state.loading) {
         mount.innerHTML = `
-          <div class="min-h-screen flex flex-col items-center justify-center gap-3 bg-amberWarm-bg">
-            <div class="w-12 h-12 rounded-2xl bg-amberWarm-peach/30 text-amberWarm-honey flex items-center justify-center animate-bounce shadow-md">
-              <i data-lucide="mail-check" class="w-6 h-6"></i>
+          <div class="min-h-screen flex flex-col items-center justify-center gap-3 bg-nb-bg">
+            <div class="w-14 h-14 rounded-2xl bg-nb-yellow border-2 border-black shadow-[4px_4px_0px_#000] text-black flex items-center justify-center animate-bounce">
+              <i data-lucide="mail-check" class="w-7 h-7 stroke-[2.5]"></i>
             </div>
-            <p class="text-sm font-bold text-amberWarm-body">Memuat E-Surat Sekolah...</p>
+            <p class="text-sm font-display font-extrabold text-black">Memuat E-Surat Sekolah...</p>
           </div>
         `;
         if (window.lucide) window.lucide.createIcons();
@@ -3454,6 +3805,24 @@
         };
       }
 
+      const formTheme = document.getElementById('form-theme-colors');
+      if (formTheme) {
+        formTheme.onsubmit = async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btn-submit-theme');
+          setButtonLoading(btn, true, 'Menyimpan Warna...');
+          const primary = (document.getElementById('picker-theme-primary')?.value || '#FFD100').toUpperCase();
+          const secondary = (document.getElementById('picker-theme-secondary')?.value || '#8B5CF6').toUpperCase();
+          const bg = (document.getElementById('picker-theme-bg')?.value || '#FAF8F5').toUpperCase();
+          await saveSchoolProfile({
+            themePrimary: primary,
+            themeSecondary: secondary,
+            themeBg: bg
+          });
+          setButtonLoading(btn, false);
+        };
+      }
+
       const formSettings = document.getElementById('form-school-settings');
       if (formSettings) {
         formSettings.onsubmit = async (e) => {
@@ -3507,13 +3876,13 @@
       confirmDeleteIncoming: (id) => {
         openModal(
           `
-          <div class="p-6 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amberWarm-coral/15 text-amberWarm-coral flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
-            <h3 class="font-display font-bold text-lg text-amberWarm-heading">Hapus Surat Masuk?</h3>
-            <p class="text-sm text-amberWarm-muted">Data surat masuk beserta riwayat disposisinya akan dihapus.</p>
+          <div class="p-6 text-center space-y-4 bg-nb-bg">
+            <div class="w-12 h-12 rounded-2xl bg-nb-pink border-2 border-black shadow-[3px_3px_0px_#000] text-black flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6 stroke-[2.5]"></i></div>
+            <h3 class="font-display font-extrabold text-lg text-black">Hapus Surat Masuk?</h3>
+            <p class="text-sm font-medium text-nb-muted">Data surat masuk beserta riwayat disposisinya akan dihapus.</p>
             <div class="flex justify-center gap-2.5 pt-2">
-              <button onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-              <button onclick="window.esurat.execDeleteIncoming('${id}')" class="px-5 py-2 rounded-xl text-sm font-bold bg-amberWarm-coral text-white">Ya, Hapus</button>
+              <button onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2 text-sm">Batal</button>
+              <button onclick="window.esurat.execDeleteIncoming('${id}')" class="nb-btn nb-btn-pink px-5 py-2 text-sm">Ya, Hapus</button>
             </div>
           </div>
         `,
@@ -3548,13 +3917,13 @@
       confirmDeleteOutgoing: (id) => {
         openModal(
           `
-          <div class="p-6 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amberWarm-coral/15 text-amberWarm-coral flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6"></i></div>
-            <h3 class="font-display font-bold text-lg text-amberWarm-heading">Hapus Surat Keluar?</h3>
-            <p class="text-sm text-amberWarm-muted">Dokumen surat keluar ini akan dihapus dari daftar arsip.</p>
+          <div class="p-6 text-center space-y-4 bg-nb-bg">
+            <div class="w-12 h-12 rounded-2xl bg-nb-pink border-2 border-black shadow-[3px_3px_0px_#000] text-black flex items-center justify-center mx-auto"><i data-lucide="trash-2" class="w-6 h-6 stroke-[2.5]"></i></div>
+            <h3 class="font-display font-extrabold text-lg text-black">Hapus Surat Keluar?</h3>
+            <p class="text-sm font-medium text-nb-muted">Dokumen surat keluar ini akan dihapus dari daftar arsip.</p>
             <div class="flex justify-center gap-2.5 pt-2">
-              <button onclick="window.esurat.closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-amberWarm-muted hover:bg-amberWarm-inset">Batal</button>
-              <button onclick="window.esurat.execDeleteOutgoing('${id}')" class="px-5 py-2 rounded-xl text-sm font-bold bg-amberWarm-coral text-white">Ya, Hapus</button>
+              <button onclick="window.esurat.closeModal()" class="nb-btn nb-btn-white px-4 py-2 text-sm">Batal</button>
+              <button onclick="window.esurat.execDeleteOutgoing('${id}')" class="nb-btn nb-btn-pink px-5 py-2 text-sm">Ya, Hapus</button>
             </div>
           </div>
         `,
@@ -3611,12 +3980,60 @@
       openUserFormModal,
       deleteUser: async (id) => {
         await deleteUserRecord(id);
+      },
+      previewThemeLive: () => {
+        const pVal = (document.getElementById('picker-theme-primary')?.value || '#FFD100').toUpperCase();
+        const sVal = (document.getElementById('picker-theme-secondary')?.value || '#8B5CF6').toUpperCase();
+        const bVal = (document.getElementById('picker-theme-bg')?.value || '#FAF8F5').toUpperCase();
+
+        const hexP = document.getElementById('hex-theme-primary');
+        const hexS = document.getElementById('hex-theme-secondary');
+        const hexB = document.getElementById('hex-theme-bg');
+        if (hexP) hexP.value = pVal;
+        if (hexS) hexS.value = sVal;
+        if (hexB) hexB.value = bVal;
+
+        applyThemeColors({
+          themePrimary: pVal,
+          themeSecondary: sVal,
+          themeBg: bVal
+        });
+      },
+      syncHexToPicker: (target, rawVal) => {
+        const clean = rawVal.startsWith('#') ? rawVal : `#${rawVal}`;
+        if (!/^#[0-9A-Fa-f]{6}$/.test(clean)) return;
+        const upper = clean.toUpperCase();
+        const pickerId = target === 'primary'
+          ? 'picker-theme-primary'
+          : target === 'secondary'
+          ? 'picker-theme-secondary'
+          : 'picker-theme-bg';
+        const picker = document.getElementById(pickerId);
+        if (picker) picker.value = upper;
+        window.esurat.previewThemeLive();
+      },
+      applyPresetTheme: async (presetId) => {
+        const preset = THEME_PRESETS.find((t) => t.id === presetId);
+        if (!preset) return;
+        await saveSchoolProfile({
+          themePrimary: preset.primary,
+          themeSecondary: preset.secondary,
+          themeBg: preset.bg
+        });
+      },
+      resetThemeColors: async () => {
+        await saveSchoolProfile({
+          themePrimary: '#FFD100',
+          themeSecondary: '#8B5CF6',
+          themeBg: '#FAF8F5'
+        });
       }
     };
 
     // =========================================================================
     // 12. BOOTSTRAP APLIKASI & PERSISTENSI SESI FIREBASE AUTH
     // =========================================================================
+    applyThemeColors(state.schoolProfile);
     const urlParams = new URLSearchParams(window.location.search);
     const verifyParam = urlParams.get('verify');
     if (verifyParam) {
